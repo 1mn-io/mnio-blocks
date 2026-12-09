@@ -2,12 +2,28 @@ console.log(`ielts_academic_mock`);
 (() => {
   // http://staging.ed-eco.1mn.io/pluginfile.php/54/mod_resource/content/1/ielts_2022_11_09.mp3
 
+
+  //set..
+  const _fn = {
+    start_quiz: () => {
+        const mE = document.querySelector('.quizstartbuttondiv');
+        mE.style.display = `none`;
+
+    }
+  };
+
+  setTimeout(() => {
+    _fn.start_quiz();
+  }, 200);
+
   (function () {
     // ---- Config ----
     const AUDIO_URL = 'http://staging.ed-eco.1mn.io/pluginfile.php/54/mod_resource/content/1/ielts_2022_11_09.mp3';
 
     // Timed events (ms since audio start) + "done" when finished
     const _evt_dur_ms = {
+     // ques 1-7 (47038)
+
       2000: () => console.log('2s reached'),
       5000: () => console.log('5s reached'),
       9000: () => console.log('9s reached'),
