@@ -4,12 +4,15 @@ console.log(`ielts_academic_mock`);
 
 
   //set..
+  let _var = {
+    mnio_aud_start_ms: 0,
+  };
   const _fn = {
     start_quiz: () => {
         let ui_mode = false;
         const mE = document.querySelector('.quizstartbuttondiv');
-        if (ui_mode) {
         mE.style.display = `none`;
+        if (ui_mode) {
         //set..
         const submitBtn = mE.querySelector('[type="submit"]');
         submitBtn.click();            
@@ -83,6 +86,10 @@ console.log(`ielts_academic_mock`);
                     '&cmid=' +
                     encodeURIComponent(new FormData(form).get('cmid'));
                     console.log('➡️ Attempt URL:', attemptUrl);
+
+
+                    //set..
+                    location.href = `${attemptUrl}&mnio_aud_start_ms=${_var.mnio_aud_start_ms}`;
                 }
 
                 return { html, attemptId };
@@ -90,6 +97,11 @@ console.log(`ielts_academic_mock`);
                 .catch(function (error) {
                 console.error('❌ Fetch error:', error);
                 });
+
+
+
+
+                
             
 
         }
@@ -139,7 +151,11 @@ console.log(`ielts_academic_mock`);
       const sec = Math.floor(tMs / 1000);
       if (sec !== lastLoggedSec) {
         lastLoggedSec = sec;
-        console.log(`[mnio] curr ms: ${Math.round(tMs)} (${sec}s)`);
+        let _ms = Math.round(tMs);
+        console.log(`[mnio] curr ms: ${_ms} (${sec}s)`);
+
+        //set..
+        _var.mnio_aud_start_ms = _ms;
       }
     }
     // ---------------------------------------
