@@ -6,8 +6,15 @@ console.log(`ielts_academic_mock`);
   //set..
   let _var = {
     mnio_aud_start_ms: 0,
+    aud: null,
+
   };
   const _fn = {
+    pause_aud: () => {
+        try {
+        _var.aud.pause();
+        } catch (err) {}
+    },
     start_quiz: () => {
         try {
 
@@ -129,8 +136,9 @@ console.log(`ielts_academic_mock`);
     const _evt_dur_ms = {
      // ques 1-7 (47038)
       //39015: 
-      46000: 
+      43000: 
       () => {
+        _fn.pause_aud();
        _fn.start_quiz();
       },
 
@@ -156,6 +164,8 @@ console.log(`ielts_academic_mock`);
     const qp = (name) => new URLSearchParams(location.search).get(name);
 
     const audio = new Audio(AUDIO_URL);
+    //store..
+    _var.aud = audio;
     audio.preload = 'auto';
     audio.loop = false;
 
