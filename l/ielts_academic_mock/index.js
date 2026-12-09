@@ -129,9 +129,20 @@ console.log(`ielts_academic_mock`);
     const _evt_dur_ms = {
      // ques 1-7 (47038)
 
-      2000: () => console.log('2s reached'),
+      219039: () => {
+        location.href = `http://staging.ed-eco.1mn.io/mod/quiz/view.php?id=21`;
+      },
+
+
+      //end of part 1
+      317016: () => {
+        location.href = `http://staging.ed-eco.1mn.io/course/section.php?id=26`;
+
+      }
+
+      /*2000: () => console.log('2s reached'),
       5000: () => console.log('5s reached'),
-      9000: () => console.log('9s reached'),
+      9000: () => console.log('9s reached'),*/
       done: () => console.log('audio finished'),
     };
 
