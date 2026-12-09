@@ -36,6 +36,10 @@ console.log(`ielts_academic_mock`);
 
   function fireDue() {
     const t = audio.currentTime * 1000;
+
+    console.log(`curr dur: ${t}`);
+    
+
     for (const ms of eventTimes) {
       if (!fired.has(ms) && t >= ms) {
         fired.add(ms);
