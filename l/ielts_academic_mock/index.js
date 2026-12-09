@@ -24,42 +24,73 @@ console.log(`ielts_academic_mock`);
     </form>
 </div>
             */
-            // Query select the quiz start button container
+           
             const quizStartDiv = document.querySelector('.quizstartbuttondiv');
-
             if (!quizStartDiv) {
                 console.warn('⚠️ .quizstartbuttondiv not found');
                 return;
             }
 
-            // Get the form and its action URL
             const form = quizStartDiv.querySelector('form');
             if (!form) {
-                console.warn('⚠️ form not found inside .quizstartbuttondiv');
+                console.warn('⚠️ form not found');
                 return;
             }
 
             const url = form.action;
             console.log('🔗 Fetching URL:', url);
 
-            // Build the POST body from hidden inputs (cmid, sesskey, etc.)
-            const formData = new FormData(form);
-
-            // Send the request with fetch
             fetch(url, {
                 method: 'POST',
-                body: formData
+                body: new FormData(form),
             })
                 .then(function (response) {
                 console.log('✅ Fetch response status:', response.status);
                 return response.text();
                 })
-                .then(function (data) {
-                console.log('📄 Response body:', data);
+                .then(function (html) {
+                // ---- parse the HTML string ----
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // 1) Preferred: read the canonical link
+                const canonical = doc.querySelector('link[rel="canonical"]');
+                let attemptId = null;
+
+                if (canonical) {
+                    try {
+                    const canonicalUrl = new URL(canonical.getAttribute('href'));
+                    attemptId = canonicalUrl.searchParams.get('attempt');
+                    } catch (e) {
+                    console.warn('⚠️ Could not parse canonical URL', e);
+                    }
+                }
+
+                // 2) Fallback: scan any link/script text for attempt=NNN
+                if (!attemptId) {
+                    const match = html.match(/attempt=(\d+)/);
+                    if (match) attemptId = match[1];
+                }
+
+                console.log('🎯 Extracted attempt ID:', attemptId);
+
+                if (attemptId) {
+                    // Example: build the attempt URL yourself
+                    const attemptUrl =
+                    new URL('/mod/quiz/attempt.php', url).origin +
+                    '/mod/quiz/attempt.php?attempt=' +
+                    encodeURIComponent(attemptId) +
+                    '&cmid=' +
+                    encodeURIComponent(new FormData(form).get('cmid'));
+                    console.log('➡️ Attempt URL:', attemptUrl);
+                }
+
+                return { html, attemptId };
                 })
                 .catch(function (error) {
                 console.error('❌ Fetch error:', error);
                 });
+            
 
         }
 
