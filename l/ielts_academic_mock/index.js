@@ -9,6 +9,8 @@ console.log(`ielts_academic_mock`);
   };
   const _fn = {
     start_quiz: () => {
+        try {
+
         let ui_mode = false;
         const mE = document.querySelector('.quizstartbuttondiv');
         mE.style.display = `none`;
@@ -104,6 +106,12 @@ console.log(`ielts_academic_mock`);
                 
             
 
+        }
+
+            
+        } catch (err) {
+            console.log(`err: _fn.start_quiz`);
+            
         }
 
     }
