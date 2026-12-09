@@ -91,7 +91,7 @@ console.log(`ielts_academic_mock`);
 
 
                     //set..
-                    location.href = `${attemptUrl}&mnio_aud_start_ms=${_var.mnio_aud_start_ms}`;
+                    location.href = `${attemptUrl}&mnio_aud_start_ms=${_var.mnio_aud_start_ms}&mnio_blocks=ielts_academic_mock`;
                 }
 
                 return { html, attemptId };
