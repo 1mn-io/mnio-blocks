@@ -138,7 +138,8 @@ console.log(`ielts_academic_mock`);
       317016: () => {
         location.href = `http://staging.ed-eco.1mn.io/course/section.php?id=26`;
 
-      }
+      },
+      
 
       /*2000: () => console.log('2s reached'),
       5000: () => console.log('5s reached'),
