@@ -17,7 +17,7 @@ console.log(`ielts_academic_mock`);
         const submitBtn = mE.querySelector('[type="submit"]');
         submitBtn.click();            
         }
-        if (mE) {
+        if (mE && location.href.indexOf(`quiz/view.php`)!==-1) {
             /*
             <div class="singlebutton quizstartbuttondiv">
     <form method="post" action="http://staging.ed-eco.1mn.io/mod/quiz/startattempt.php">
