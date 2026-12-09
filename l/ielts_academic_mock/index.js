@@ -14,7 +14,7 @@ console.log(`ielts_academic_mock`);
 
   setTimeout(() => {
     _fn.start_quiz();
-  }, 200);
+  }, 0);
 
   (function () {
     // ---- Config ----
