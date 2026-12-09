@@ -116,10 +116,10 @@ console.log(`ielts_academic_mock`);
 
     }
   };
-
+/*
   setTimeout(() => {
     _fn.start_quiz();
-  }, 0);
+  }, 0);*/
 
   (function () {
     // ---- Config ----
@@ -128,6 +128,11 @@ console.log(`ielts_academic_mock`);
     // Timed events (ms since audio start) + "done" when finished
     const _evt_dur_ms = {
      // ques 1-7 (47038)
+      //39015: 
+      46000: 
+      () => {
+       _fn.start_quiz();
+      },
 
       219039: () => {
         location.href = `http://staging.ed-eco.1mn.io/mod/quiz/view.php?id=21`;
@@ -139,7 +144,7 @@ console.log(`ielts_academic_mock`);
         location.href = `http://staging.ed-eco.1mn.io/course/section.php?id=26`;
 
       },
-      
+
 
       /*2000: () => console.log('2s reached'),
       5000: () => console.log('5s reached'),
@@ -225,6 +230,7 @@ console.log(`ielts_academic_mock`);
     });
 
     // Kick off playback (browsers may require a user gesture)
+    const _play_aud = () => {
     audio.play().then(start).catch(err => {
       console.warn('[mnio] Autoplay blocked, waiting for user gesture:', err.message);
       const resume = () => {
@@ -233,5 +239,14 @@ console.log(`ielts_academic_mock`);
       };
       document.addEventListener('click', resume, true);
     });
+    };
+
+
+    //check & play
+    //if (location.href.indexOf(`quiz/attempt.php`)!==-1) {
+        _play_aud();
+    //}
+
+
   })();
 })();
