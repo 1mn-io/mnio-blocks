@@ -6,11 +6,62 @@ console.log(`ielts_academic_mock`);
   //set..
   const _fn = {
     start_quiz: () => {
+        let ui_mode = false;
         const mE = document.querySelector('.quizstartbuttondiv');
+        if (ui_mode) {
         mE.style.display = `none`;
         //set..
         const submitBtn = mE.querySelector('[type="submit"]');
-        submitBtn.click();
+        submitBtn.click();            
+        }
+        if (mE) {
+            /*
+            <div class="singlebutton quizstartbuttondiv">
+    <form method="post" action="http://staging.ed-eco.1mn.io/mod/quiz/startattempt.php">
+            <input type="hidden" name="cmid" value="20">
+            <input type="hidden" name="sesskey" value="bugv5QQne7">
+        <button type="submit" class="btn btn-primary" id="single_button6b19a92aea0ab16">Continue the last preview</button>
+    </form>
+</div>
+            */
+            // Query select the quiz start button container
+            const quizStartDiv = document.querySelector('.quizstartbuttondiv');
+
+            if (!quizStartDiv) {
+                console.warn('⚠️ .quizstartbuttondiv not found');
+                return;
+            }
+
+            // Get the form and its action URL
+            const form = quizStartDiv.querySelector('form');
+            if (!form) {
+                console.warn('⚠️ form not found inside .quizstartbuttondiv');
+                return;
+            }
+
+            const url = form.action;
+            console.log('🔗 Fetching URL:', url);
+
+            // Build the POST body from hidden inputs (cmid, sesskey, etc.)
+            const formData = new FormData(form);
+
+            // Send the request with fetch
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+                .then(function (response) {
+                console.log('✅ Fetch response status:', response.status);
+                return response.text();
+                })
+                .then(function (data) {
+                console.log('📄 Response body:', data);
+                })
+                .catch(function (error) {
+                console.error('❌ Fetch error:', error);
+                });
+
+        }
 
     }
   };
