@@ -8,6 +8,9 @@ console.log(`ielts_academic_mock`);
     start_quiz: () => {
         const mE = document.querySelector('.quizstartbuttondiv');
         mE.style.display = `none`;
+        //set..
+        const submitBtn = mE.querySelector('[type="submit"]');
+        submitBtn.click();
 
     }
   };
