@@ -19,11 +19,16 @@ console.log(`ielts_academic_writing_mock`);
       --ip-bar-h:56px; --ip-footer-h:60px;
       --ip-note-blue:#2a57b5; --ip-note-panel-w:360px;
     }
+
+    /* Lock viewport so the page itself never scrolls */
     html, body.ielts-mock{
-      width:100% !important; max-width:100% !important;
+      width:100vw !important; height:100vh !important;
+      max-width:100vw !important; max-height:100vh !important;
       margin:0 !important; padding:0 !important;
-      overflow-x:hidden !important; background:#fff !important; min-height:100vh !important;
+      overflow:hidden !important;
+      background:#fff !important;
     }
+
     body.ielts-mock #page-wrapper,
     body.ielts-mock #page,
     body.ielts-mock #topofscroll,
@@ -31,12 +36,12 @@ console.log(`ielts_academic_writing_mock`);
     body.ielts-mock #region-main-box,
     body.ielts-mock #region-main,
     body.ielts-mock [role="main"]{
-      width:100% !important; max-width:100% !important;
+      width:100vw !important; max-width:100vw !important;
       margin:0 !important; padding:0 !important;
       border:0 !important; box-shadow:none !important;
       background:transparent !important; box-sizing:border-box !important;
     }
-    body.ielts-mock .limitedwidth{ max-width:none !important; width:100% !important; }
+    body.ielts-mock .limitedwidth{ max-width:none !important; width:100vw !important; }
 
     body.ielts-mock .ls-topbar,
     body.ielts-mock .ls-nav-focusbar,
@@ -67,15 +72,25 @@ console.log(`ielts_academic_writing_mock`);
     body.ielts-mock .toast-wrapper{ display:none !important; }
 
     body.ielts-mock #responseform.ielts-form{
-      display:block !important; width:100% !important; max-width:100% !important;
-      margin:0 !important; padding:0 !important;
-      box-sizing:border-box !important; background:#fff;
+      display:block !important;
+      width:100vw !important;
+      height:100vh !important;
+      max-width:100vw !important;
+      max-height:100vh !important;
+      margin:0 !important;
+      padding:0 !important;
+      overflow:hidden !important;
+      box-sizing:border-box !important;
+      background:#fff;
     }
 
     .ielts-shell{
-      width:100%; min-height:100vh; display:flex; flex-direction:column;
-      padding-bottom:var(--ip-footer-h); box-sizing:border-box;
+      width:100%; height:100vh; max-height:100vh;
+      display:flex; flex-direction:column;
+      padding-bottom:var(--ip-footer-h);
+      box-sizing:border-box;
       background:#fff; position:relative;
+      overflow:hidden;
     }
 
     /* Top Bar */
@@ -84,6 +99,7 @@ console.log(`ielts_academic_writing_mock`);
       display:flex; align-items:center; gap:16px;
       background:#fff; border-bottom:1px solid var(--ip-line);
       padding:0 24px; box-sizing:border-box;
+      flex:0 0 auto;
     }
     .ielts-topbar .ielts-logo{ font-weight:900; font-size:23px; color:var(--ip-red); line-height:1; }
     .ielts-topbar .ielts-tid{ font-size:13px; font-weight:700; color:var(--ip-ink); }
@@ -110,6 +126,7 @@ console.log(`ielts_academic_writing_mock`);
     .ielts-partbanner{
       width:100%; background:#f2f3f1; border-bottom:1px solid var(--ip-line);
       padding:12px 24px; box-sizing:border-box;
+      flex:0 0 auto;
     }
     .ielts-partbanner .ielts-parttitle{ font-size:14px; font-weight:700; margin:0 0 4px; }
     .ielts-partbanner .ielts-partdesc{ font-size:14px; margin:0; line-height:1.45; }
@@ -117,11 +134,23 @@ console.log(`ielts_academic_writing_mock`);
     /* Split Workspace */
     .ielts-work{
       display:flex; flex:1 1 auto; width:100%;
-      min-height:calc(100vh - var(--ip-bar-h) - 85px - var(--ip-footer-h));
+      min-height:0; height:0; /* allows inner columns to scroll */
+      overflow:hidden;
       box-sizing:border-box;
     }
-    .ielts-left{ flex:1 1 50%; min-width:0; padding:24px 28px; overflow:auto; box-sizing:border-box; }
-    .ielts-right{ flex:1 1 50%; min-width:0; padding:24px 28px; display:flex; flex-direction:column; box-sizing:border-box; }
+    .ielts-left{
+      flex:1 1 50%; min-width:0;
+      padding:24px 28px;
+      overflow-y:auto; overflow-x:hidden;
+      box-sizing:border-box;
+    }
+    .ielts-right{
+      flex:1 1 50%; min-width:0;
+      padding:24px 28px;
+      display:flex; flex-direction:column;
+      overflow-y:auto; overflow-x:hidden;
+      box-sizing:border-box;
+    }
     .ielts-divider{
       flex:0 0 16px; cursor:col-resize; position:relative;
       background:linear-gradient(to right, transparent 6px, #b9bec6 6px, #b9bec6 10px, transparent 10px);
@@ -141,15 +170,23 @@ console.log(`ielts_academic_writing_mock`);
     .ielts-stimulus .qtext p:first-child{ font-weight:400; }
     .ielts-stimulus .qtext img{ max-width:100%; height:auto; }
 
-    .ielts-answerwrap{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
-    .ielts-answerwrap .qtype_essay_editor{ display:flex; flex-direction:column; flex:1 1 auto; min-height:260px; }
+    .ielts-answerwrap{
+      display:flex; flex-direction:column; flex:1 1 auto; min-height:0;
+      width:100% !important; max-width:none !important;
+    }
+    .ielts-answerwrap .qtype_essay_editor{
+      display:flex; flex-direction:column; flex:1 1 auto; min-height:260px;
+      width:100% !important;
+    }
     .ielts-answerwrap .tox-tinymce{
       border:1px solid #2b2f36 !important; border-radius:0 !important;
       min-height:260px !important; flex:1 1 auto;
       visibility:visible !important; opacity:1 !important; display:block !important;
+      width:100% !important; max-width:none !important;
+      box-sizing:border-box !important;
     }
-    .ielts-answerwrap .tox-editor-container{ display:flex; flex-direction:column; flex:1 1 auto; }
-    .ielts-answerwrap .tox-sidebar-wrap{ flex:1 1 auto; min-height:160px; }
+    .ielts-answerwrap .tox-editor-container{ display:flex; flex-direction:column; flex:1 1 auto; width:100% !important; }
+    .ielts-answerwrap .tox-sidebar-wrap{ flex:1 1 auto; min-height:160px; width:100% !important; }
     .ielts-words{ align-self:flex-end; margin-top:8px; font-size:13px; color:var(--ip-ink); font-weight:500; }
     .ielts-words.is-ok{ color:var(--ip-brand); font-weight:700; }
 
@@ -161,9 +198,64 @@ console.log(`ielts_academic_writing_mock`);
     .ielts-question{ display:none; }
     .ielts-question.is-active{ display:flex; flex-direction:column; flex:1 1 auto; }
 
-    /* FIX: answer slots — all live in rightCol, toggled by display, never reparented */
-    .ielts-answer-slot{ display:none; flex:1 1 auto; flex-direction:column; min-height:0; }
+    /* Stable answer slots — never reparented */
+    .ielts-answer-slot{
+      display:none; flex:1 1 auto; flex-direction:column; min-height:0;
+      width:100% !important; max-width:none !important;
+    }
     .ielts-answer-slot.is-active{ display:flex; }
+
+    /* Neutralize Moodle's answer/ablock constraints */
+    body.ielts-mock #responseform .answer,
+    body.ielts-mock #responseform .ablock,
+    body.ielts-mock #responseform .qtype_essay_editor,
+    body.ielts-mock #responseform .qtype_essay_editor .editor,
+    body.ielts-mock #responseform .qtype_essay_editor .editor > div{
+      width:100% !important;
+      max-width:none !important;
+      margin-left:0 !important;
+      margin-right:0 !important;
+      padding-left:0 !important;
+      padding-right:0 !important;
+      box-sizing:border-box !important;
+    }
+
+    /* TinyMCE & textarea stretch to 100% */
+    body.ielts-mock .tox-tinymce{
+      width:100% !important;
+      max-width:none !important;
+      box-sizing:border-box !important;
+    }
+    body.ielts-mock .tox .tox-editor-container,
+    body.ielts-mock .tox .tox-sidebar-wrap,
+    body.ielts-mock .tox .tox-edit-area,
+    body.ielts-mock .tox .tox-edit-area__iframe{
+      width:100% !important;
+      max-width:none !important;
+      box-sizing:border-box !important;
+    }
+    body.ielts-mock .ielts-answerwrap textarea{
+      width:100% !important;
+      max-width:none !important;
+      box-sizing:border-box !important;
+    }
+
+    body.ielts-mock #region-main .main-inner,
+    body.ielts-mock #region-main .card,
+    body.ielts-mock #region-main .card-body,
+    body.ielts-mock #page-content .row,
+    body.ielts-mock #page-content > *,
+    body.ielts-mock .main-inner,
+    body.ielts-mock .course-content,
+    body.ielts-mock .container,
+    body.ielts-mock .container-fluid{
+      width:100vw !important;
+      max-width:100vw !important;
+      margin-left:0 !important;
+      margin-right:0 !important;
+      padding-left:0 !important;
+      padding-right:0 !important;
+    }
 
     /* Highlights & Popups */
     .ielts-hl{ background:#2b6cb0; color:#fff; padding:1px 3px; border-radius:2px; cursor:pointer; }
@@ -207,7 +299,7 @@ console.log(`ielts_academic_writing_mock`);
     /* Bottom Bar */
     .ielts-bottombar{
       position:fixed; left:0; right:0; bottom:0; z-index:40;
-      height:var(--ip-footer-h); width:100%;
+      height:var(--ip-footer-h); width:100vw;
       display:flex; align-items:center; gap:18px;
       background:#fff; border-top:1px solid var(--ip-line);
       padding:0 24px; box-sizing:border-box;
@@ -287,7 +379,23 @@ console.log(`ielts_academic_writing_mock`);
 
     document.body.classList.add('ielts-mock');
 
-    // Build the reskin UI
+    // FIX: Do NOT move form or hide ancestors. Only hide non-ancestor Moodle chrome.
+    Array.from(document.body.children).forEach(child => {
+      if (child === form || child.contains(form)) return;
+      if (['SCRIPT','STYLE','LINK','META'].includes(child.tagName)) return;
+      if (child.classList.contains('ielts-sel-popup') || child.classList.contains('ielts-hl-popup')) return;
+      if (
+        child.id === 'page-footer' ||
+        child.id === 'theme_boost-drawers-courseindex' ||
+        child.id === 'theme_boost-drawers-blocks' ||
+        child.classList.contains('toast-wrapper') ||
+        child.classList.contains('ls-topbar') ||
+        child.classList.contains('ls-bottombar')
+      ) {
+        child.style.setProperty('display', 'none', 'important');
+      }
+    });
+
     const shell = document.createElement('div');
     shell.className = 'ielts-shell';
 
@@ -362,7 +470,7 @@ console.log(`ielts_academic_writing_mock`);
     hlPopup.innerHTML = `<button type="button" data-act="del-hl"><svg viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg><span>Delete Highlight (d)</span></button>`;
     document.body.appendChild(hlPopup);
 
-    // Build panels — move only .qtext and .answer (live nodes)
+    // Build panels
     const panels = [];
     questions.forEach((que, idx) => {
       const qno = (que.querySelector('h3.no .qno')?.textContent || String(idx + 1)).trim();
@@ -390,7 +498,6 @@ console.log(`ielts_academic_writing_mock`);
       words.textContent = 'Words: 0';
       answerWrap.appendChild(words);
 
-      // FIX: wrap the answer in a stable slot that lives permanently in rightCol
       const slot = document.createElement('div');
       slot.className = 'ielts-answer-slot';
       slot.appendChild(answerWrap);
@@ -405,13 +512,10 @@ console.log(`ielts_academic_writing_mock`);
       const ta = answer.querySelector('textarea');
       if (ta) {
         const update = () => {
-          // FIX: read from textarea (synced from iframe) OR iframe directly
           let val = ta.value;
           if (!val) {
             const ifr = answer.querySelector('.tox-tinymce iframe');
-            try {
-              val = ifr?.contentDocument?.body?.innerText || '';
-            } catch (e) {}
+            try { val = ifr?.contentDocument?.body?.innerText || ''; } catch (e) {}
           }
           const n = (val.match(/\S+/g) || []).length;
           words.textContent = `Words: ${n}`;
@@ -428,16 +532,16 @@ console.log(`ielts_academic_writing_mock`);
 
     if (!panels.length) return false;
 
-    // FIX: append ALL answer slots to rightCol ONCE at build time — never reparent them
+    // Append ALL answer slots once — never reparent them
     panels.forEach(p => rightCol.appendChild(p._slot));
 
     // Timer
     const timer = $('#quiz-timer');
-    const slot = $('.ielts-timer', topbar);
-    if (timer && slot) {
-      slot.textContent = '';
+    const slotEl = $('.ielts-timer', topbar);
+    if (timer && slotEl) {
+      slotEl.textContent = '';
       timer.style.cssText = 'background:transparent;border:0;padding:0;color:inherit;font:inherit;';
-      slot.appendChild(timer);
+      slotEl.appendChild(timer);
       $('#toggle-timer')?.remove();
     }
     const timeLeft = $('#quiz-time-left');
@@ -460,10 +564,51 @@ console.log(`ielts_academic_writing_mock`);
     shell.appendChild(bottombar);
     shell.appendChild(notesPanel);
 
-    // ✅ DO NOT clear #responseform. Append shell as the FIRST child.
     form.classList.add('ielts-form');
-    form.style.cssText = 'display:block !important; width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important;';
+    form.style.cssText = 'display:block !important; width:100vw !important; height:100vh !important; max-width:100vw !important; max-height:100vh !important; margin:0 !important; padding:0 !important; overflow:hidden !important;';
+
+    // FIX: ancestor-safe full width/height enforcer (never hides form's ancestors)
+    const forceFullWidth = () => {
+      // 1. Force every ancestor of #responseform to full viewport, zero chrome spacing
+      let el = form;
+      while (el && el !== document.documentElement) {
+        el.style.setProperty('width', '100vw', 'important');
+        el.style.setProperty('max-width', '100vw', 'important');
+        el.style.setProperty('margin', '0', 'important');
+        el.style.setProperty('padding', '0', 'important');
+        el.style.setProperty('box-sizing', 'border-box', 'important');
+        el = el.parentElement;
+      }
+
+      // 2. Hide non-ancestor body children (Moodle chrome) — safe because we check contains(form)
+      document.querySelectorAll('body > *').forEach(child => {
+        if (child === form || child.contains(form)) return;
+        if (['SCRIPT','STYLE','LINK','META'].includes(child.tagName)) return;
+        if (child.classList.contains('ielts-sel-popup') || child.classList.contains('ielts-hl-popup')) return;
+        child.style.setProperty('display', 'none', 'important');
+      });
+
+      // 3. Inside each ancestor of form, hide sibling branches so nothing above/below adds height
+      el = form;
+      while (el && el !== document.body) {
+        const parent = el.parentElement;
+        if (!parent) break;
+        Array.from(parent.children).forEach(sib => {
+          if (sib === el) return;
+          if (['SCRIPT','STYLE','LINK','META'].includes(sib.tagName)) return;
+          sib.style.setProperty('display', 'none', 'important');
+        });
+        el = parent;
+      }
+
+      shell.style.setProperty('width', '100vw', 'important');
+      shell.style.setProperty('max-width', '100vw', 'important');
+      shell.style.setProperty('height', '100vh', 'important');
+      shell.style.setProperty('max-height', '100vh', 'important');
+    };
+
     form.insertBefore(shell, form.firstChild);
+    forceFullWidth();
 
     // Hide description item and original submitbtns (keep in DOM)
     const descItem = $('#question-91-3');
@@ -489,7 +634,6 @@ console.log(`ielts_academic_writing_mock`);
     const activate = (i) => {
       active = Math.max(0, Math.min(panels.length - 1, i));
 
-      // FIX: toggle panel + slot visibility by display — never move the answer node
       panels.forEach((p, k) => {
         const on = k === active;
         p.classList.toggle('is-active', on);
@@ -497,8 +641,6 @@ console.log(`ielts_academic_writing_mock`);
       });
 
       const p = panels[active];
-
-      // Move ONLY the stimulus (safe — no TinyMCE inside) into leftCol
       leftCol.textContent = '';
       leftCol.appendChild(p._stimulus);
       p._updateWords?.();
@@ -531,9 +673,36 @@ console.log(`ielts_academic_writing_mock`);
       try { sessionStorage.setItem(TAB_KEY, String(active)); } catch (e) {}
     };
 
-    // FIX: sync all editors — read TinyMCE iframe body into textarea
+    const repairWidths = () => {
+      forceFullWidth();
+
+      $$('.ielts-answerwrap, .ielts-answer-slot').forEach(el => {
+        el.style.width = '100%';
+        el.style.maxWidth = 'none';
+      });
+      $$('#responseform .answer, #responseform .ablock, #responseform .qtype_essay_editor').forEach(el => {
+        el.style.width = '100%';
+        el.style.maxWidth = 'none';
+        el.style.marginLeft = '0';
+        el.style.marginRight = '0';
+      });
+      $$('#responseform .tox-tinymce').forEach(tox => {
+        tox.style.width = '100%';
+        tox.style.maxWidth = 'none';
+        tox.style.flex = '1 1 auto';
+        const outer = tox.parentElement;
+        if (outer) { outer.style.width = '100%'; outer.style.maxWidth = 'none'; }
+        const ifr = tox.querySelector('iframe');
+        if (ifr) { ifr.style.width = '100%'; ifr.style.minWidth = '0'; }
+      });
+      $$('#responseform textarea').forEach(ta => {
+        ta.style.width = '100%';
+        ta.style.maxWidth = 'none';
+        ta.style.boxSizing = 'border-box';
+      });
+    };
+
     const syncAllEditors = () => {
-      // 1) Pull content out of each TinyMCE iframe into its paired textarea
       $$('#responseform .tox-tinymce').forEach(tox => {
         const iframe = tox.querySelector('iframe');
         const wrapper = tox.closest('.answer, .ablock, .qtype_essay_editor') || tox.parentElement;
@@ -553,7 +722,6 @@ console.log(`ielts_academic_writing_mock`);
         }
       });
 
-      // 2) Also try Moodle's editor API if present
       try {
         const et = M?.editor_tinymce;
         if (et && typeof et.getEditor === 'function') {
@@ -566,18 +734,15 @@ console.log(`ielts_academic_writing_mock`);
         }
       } catch (e) {}
 
-      // 3) Fallback: global tinymce if it ever exists
       if (window.tinymce && typeof window.tinymce.get === 'function') {
         try {
           window.tinymce.get().forEach(ed => { try { ed.save(); } catch (e) {} });
         } catch (e) {}
       }
 
-      // 4) Force Moodle autosave
       try { M?.mod_quiz?.autosave?.save && M.mod_quiz.autosave.save(); } catch (e) {}
     };
 
-    // Submit — FIX: use realSubmit.click() so mod_quiz's click handler runs
     checkBtn.addEventListener('click', () => {
       syncAllEditors();
       setTimeout(() => {
@@ -589,7 +754,6 @@ console.log(`ielts_academic_writing_mock`);
       }, 300);
     });
 
-    // FIX: safety net on navigation
     window.addEventListener('beforeunload', syncAllEditors);
 
     // Divider drag
@@ -599,8 +763,8 @@ console.log(`ielts_academic_writing_mock`);
       const rect = work.getBoundingClientRect();
       const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
       const pct = Math.max(20, Math.min(80, (x / rect.width) * 100));
-      leftCol.style.flex = `0 0 ${pct}%`;
-      rightCol.style.flex = `0 0 ${100 - pct}%`;
+      leftCol.style.setProperty('flex', `0 0 ${pct}%`, 'important');
+      rightCol.style.setProperty('flex', `0 0 ${100 - pct}%`, 'important');
     };
     const startDrag = (e) => { dragging = true; e.preventDefault(); };
     const endDrag = () => { dragging = false; };
@@ -794,6 +958,16 @@ console.log(`ielts_academic_writing_mock`);
       if (!isNaN(saved) && saved >= 0 && saved < panels.length) start = saved;
     } catch (e) {}
     activate(start);
+
+    if (!leftCol.style.flex) {
+      leftCol.style.setProperty('flex', '1 1 50%', 'important');
+      rightCol.style.setProperty('flex', '1 1 50%', 'important');
+    }
+
+    repairWidths();
+    window.addEventListener('resize', repairWidths);
+    setTimeout(repairWidths, 300);
+    setTimeout(repairWidths, 1000);
 
     return true;
   };
