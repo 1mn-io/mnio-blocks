@@ -4,7 +4,6 @@ console.log(`ielts_academic_writing_mock`);
   https://example.com/mod/quiz/attempt.php?attempt=92&cmid=433&mnio_blocks=ielts_academic_writing_mock
 
 //})();
-
 console.log(`ielts_academic_writing_mock`);
 (() => {
   'use strict';
