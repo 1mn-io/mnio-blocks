@@ -5,7 +5,6 @@ console.log(`ielts_academic_listening_mock`);
 
 //})();
 
-
 console.log(`ielts_academic_listening_mock`);
 (() => {
   'use strict';
@@ -13,8 +12,22 @@ console.log(`ielts_academic_listening_mock`);
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  const AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test.wav';
-  const DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test_dialog.json';
+
+
+
+  let AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test.wav';
+  let DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test_dialog.json';
+
+
+  try {
+    let _d = JSON.parse(document.querySelector("[data-mnio]").getAttribute("data-mnio"));
+    AUDIO_URL = _d[`audio_url`];
+    DIALOG_URL = _d[`audio_text`];
+  } catch (err) {
+    console.error(err);
+    return;
+  }
+
 
   const CSS = `
     :root{
