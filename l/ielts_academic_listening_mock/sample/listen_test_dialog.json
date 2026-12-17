@@ -21,7 +21,7 @@
       "speaker": "Narrator",
       "text": "This is part 2, Listen and answer questions 11 to 20.",
       "custom": {
-        "trigger": "part_3"
+        "trigger": "part_2"
       }
     },
     {
