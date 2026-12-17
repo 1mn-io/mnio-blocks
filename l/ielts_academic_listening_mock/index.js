@@ -4,6 +4,7 @@ console.log(`ielts_academic_listening_mock`);
   https://example.com/mod/quiz/attempt.php?attempt=92&cmid=433&mnio_blocks=ielts_academic_listening_mock
 
 //})();
+ 
 
 console.log(`ielts_academic_listening_mock`);
 (() => {
@@ -11,9 +12,6 @@ console.log(`ielts_academic_listening_mock`);
 
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-
-
-
 
   let AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test.wav';
   let DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test_dialog.json';
@@ -165,31 +163,7 @@ console.log(`ielts_academic_listening_mock`);
     .ielts-topbar .ielts-icgroup{
       display:flex;
       align-items:center;
-      gap:14px;
-    }
-    .ielts-topbar .ielts-listen-btn{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      height:32px;
-      padding:0 14px;
-      border:1px solid var(--ip-brand);
-      border-radius:4px;
-      background:var(--ip-brand);
-      color:#fff;
-      font-size:13px;
-      font-weight:700;
-      cursor:pointer;
-      transition:background .15s, opacity .15s;
-    }
-    .ielts-topbar .ielts-listen-btn:hover{ background:#09525a; }
-    .ielts-topbar .ielts-listen-btn.is-playing{
-      background:#e31837;
-      border-color:#e31837;
-    }
-    .ielts-topbar .ielts-listen-btn:disabled{
-      opacity:.5;
-      cursor:default;
+      gap:18px;
     }
     .ielts-topbar .ielts-icbtn{
       background:none;
@@ -669,6 +643,78 @@ console.log(`ielts_academic_listening_mock`);
       background:#0a0a0a;
       color:#fff;
     }
+
+    /* =========================================================
+       IELTS AUDIO START OVERLAY (Matches Reference UI)
+       ========================================================= */
+    .ielts-audio-overlay{
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(18, 20, 23, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      transition: opacity .2s ease;
+    }
+    .ielts-audio-overlay.is-hidden{
+      display: none !important;
+    }
+    .ielts-audio-overlay .overlay-headphones{
+      width: 82px;
+      height: 82px;
+      margin-bottom: 28px;
+      color: #fff;
+    }
+    .ielts-audio-overlay .overlay-desc{
+      max-width: 680px;
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 400;
+      color: #f3f4f6;
+      margin: 0 0 22px 0;
+    }
+    .ielts-audio-overlay .overlay-continue{
+      font-size: 15px;
+      font-weight: 400;
+      color: #f3f4f6;
+      margin: 0 0 18px 0;
+    }
+    .ielts-audio-overlay .overlay-play-btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 112px;
+      height: 44px;
+      padding: 0 20px;
+      background: #0a0a0a;
+      color: #fff;
+      border: 1px solid #2b2f36;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      transition: background .15s, transform .1s;
+    }
+    .ielts-audio-overlay .overlay-play-btn:hover{
+      background: #1a1d21;
+    }
+    .ielts-audio-overlay .overlay-play-btn:active{
+      transform: scale(0.98);
+    }
+    .ielts-audio-overlay .overlay-play-btn svg{
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
   `;
 
   const style = document.createElement('style');
@@ -776,7 +822,6 @@ console.log(`ielts_academic_listening_mock`);
     });
   };
 
-  // Determine which Part (1-4) a .que block belongs to based on its question numbers / headings
   const detectPartOfQue = (que, idx) => {
     const txt = (que.textContent || '');
     const headings = $$('h4, h5, h6', que).map(h => (h.textContent || '').trim());
@@ -796,8 +841,6 @@ console.log(`ielts_academic_listening_mock`);
       const m = txt.match(/Part\s+([1-4])/i);
       if (m) return Number(m[1]);
     }
-    // Fallbacks by block order:
-    // q1 -> Part1, q2 & q3 -> Part2, q4 & q5 -> Part3, q6+ -> Part4
     if (idx === 0) return 1;
     if (idx === 1 || idx === 2) return 2;
     if (idx === 3 || idx === 4) return 3;
@@ -857,10 +900,6 @@ console.log(`ielts_academic_listening_mock`);
       </div>
       <span class="ielts-spacer"></span>
       <span class="ielts-icgroup">
-        <button type="button" class="ielts-listen-btn" id="ielts-listen-btn" aria-label="Listen">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          <span>Listen</span>
-        </button>
         <button type="button" class="ielts-icbtn" disabled aria-label="Network">
           <svg class="ielts-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
         </button>
@@ -914,7 +953,6 @@ console.log(`ielts_academic_listening_mock`);
     const q2 = questions[1];
     formatPart2Rows(q2);
 
-    // ── Map every question number (1–40) to its exact DOM element ──
     const prefixMatch = form.querySelector('input[name^="q"]')?.name.match(/^(q\d+):/);
     const PREFIX = prefixMatch ? prefixMatch[1] + ':' : 'q42:';
 
@@ -1004,15 +1042,11 @@ console.log(`ielts_academic_listening_mock`);
       }
     }
 
-    // ── EXACT Part-to-Question Block Mapping ──
-    // Group each .que into its true part (1-4) and also track all question numbers inside each .que
+    // Exact Part-to-Question Block Mapping
     const partContainerMap = { 1: [], 2: [], 3: [], 4: [] };
 
     questions.forEach((que, idx) => {
-      // Determine part by checking if any anchor num belonging to this que is in 1-10 / 11-20 / 21-30 / 31-40
       let part = detectPartOfQue(que, idx);
-
-      // Refine using actual anchor numbers inside this que
       const numsInside = [];
       anchors.forEach((el, num) => {
         if (que.contains(el)) numsInside.push(num);
@@ -1021,7 +1055,6 @@ console.log(`ielts_academic_listening_mock`);
         const minNum = Math.min(...numsInside);
         part = minNum <= 10 ? 1 : (minNum <= 20 ? 2 : (minNum <= 30 ? 3 : 4));
       }
-
       partContainerMap[part].push(que);
     });
 
@@ -1216,11 +1249,27 @@ console.log(`ielts_academic_listening_mock`);
       }, 120);
     }, { passive: true });
 
-    // ── Audio & Dialog Trigger Integration ──
-    const listenBtn = $('#ielts-listen-btn', topbar);
+    // ── Audio & Dialog Trigger Integration + IELTS Start Overlay ──
     const statusText = $('#ielts-audio-status-text', topbar);
     const audio = new Audio(AUDIO_URL);
     audio.preload = 'auto';
+
+    // Build the IELTS Start Overlay (matches attached ref)
+    const overlay = document.createElement('div');
+    overlay.className = 'ielts-audio-overlay';
+    overlay.id = 'ielts-audio-overlay';
+    overlay.innerHTML = `
+      <svg class="overlay-headphones" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+        <path d="M32 8C19.85 8 10 17.85 10 30v14c0 4.42 3.58 8 8 8h4c1.66 0 3-1.34 3-3V33c0-1.66-1.34-3-3-3h-6v-1c0-8.84 7.16-16 16-16s16 7.16 16 16v1h-6c-1.66 0-3 1.34-3 3v16c0 1.66 1.34 3 3 3h4c4.42 0 8-3.58 8-8V30C54 17.85 44.15 8 32 8z"/>
+      </svg>
+      <p class="overlay-desc">You will be listening to an audio clip during this test. You will not be permitted to pause or rewind the audio while answering the questions.</p>
+      <p class="overlay-continue">To continue, click Play.</p>
+      <button type="button" class="overlay-play-btn" id="ielts-overlay-play">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span>Play</span>
+      </button>
+    `;
+    document.body.appendChild(overlay);
 
     let dialogs = [];
 
@@ -1251,36 +1300,22 @@ console.log(`ielts_academic_listening_mock`);
       })
       .catch(err => console.warn('[IELTS] Failed to load dialog JSON:', err));
 
-    const setListenBtnState = (playing) => {
-      if (playing) {
-        listenBtn.classList.add('is-playing');
-        listenBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          <span>Pause</span>
-        `;
-        statusText.textContent = 'Audio is Playing';
-      } else {
-        listenBtn.classList.remove('is-playing');
-        listenBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          <span>Listen</span>
-        `;
-        statusText.textContent = audio.currentTime > 0 ? 'Audio paused' : 'Audio stopped';
-      }
-    };
-
-    listenBtn.addEventListener('click', () => {
-      if (audio.paused) {
-        audio.play().catch(err => console.warn('[IELTS] Audio play failed:', err));
-      } else {
-        audio.pause();
-      }
+    const playBtn = $('#ielts-overlay-play', overlay);
+    playBtn.addEventListener('click', () => {
+      overlay.classList.add('is-hidden');
+      statusText.textContent = 'Audio is Playing';
+      audio.play().catch(err => {
+        console.warn('[IELTS] Audio play failed:', err);
+        overlay.classList.remove('is-hidden');
+      });
     });
 
-    audio.addEventListener('play', () => setListenBtnState(true));
-    audio.addEventListener('pause', () => setListenBtnState(false));
+    audio.addEventListener('play', () => {
+      statusText.textContent = 'Audio is Playing';
+      overlay.classList.add('is-hidden');
+    });
+
     audio.addEventListener('ended', () => {
-      setListenBtnState(false);
       statusText.textContent = 'Audio finished';
     });
 
