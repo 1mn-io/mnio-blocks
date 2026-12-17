@@ -7,7 +7,6 @@ console.log(`ielts_academic_reading_mock`);
 
 
 //set..
-//set..
 console.log(`ielts_academic_reading_mock`);
 (() => {
   'use strict';

@@ -1,0 +1,52 @@
+{
+  "list": [
+    {
+      "from": "00:00:00.000",
+      "to": "00:00:05.150",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "This is part 1, Listen and answer questions 1 to 10.",
+      "custom": {
+        "trigger": "part_1"
+      }
+    },
+    {
+      "from": "00:00:07.150",
+      "to": "00:00:13.525",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Narrator",
+      "text": "This is part 2, Listen and answer questions 11 to 20.",
+      "custom": {
+        "trigger": "part_3"
+      }
+    },
+    {
+      "from": "00:00:16.525",
+      "to": "00:00:21.625",
+      "wpm": "130",
+      "pause_before": "0",
+      "pause_after": "5",
+      "speaker": "Narrator",
+      "text": "This is part 3, Listen and answer questions 21 to 30.",
+      "custom": {
+        "trigger": "part_3"
+      }
+    },
+    {
+      "from": "00:00:26.625",
+      "to": "00:00:31.500",
+      "wpm": "140",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "This is part 4, Listen and answer questions 31 to 40.",
+      "custom": {
+        "trigger": "part_4"
+      }
+    }
+  ]
+}
