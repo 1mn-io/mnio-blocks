@@ -1,0 +1,330 @@
+{
+  "list": [
+    {
+      "from": "00:00:00.000",
+      "to": "00:00:05.400",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Good morning. My name is Sarah. Can you tell me your full name, please?",
+      "custom": {
+        "part": "1",
+        "ques": "1"
+      }
+    },
+    {
+      "from": "00:00:07.400",
+      "to": "00:00:07.850",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:10.850",
+      "to": "00:00:13.725",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "And can you tell me where you are from?",
+      "custom": {
+        "part": "1",
+        "ques": "2"
+      }
+    },
+    {
+      "from": "00:00:15.725",
+      "to": "00:00:16.175",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:19.175",
+      "to": "00:00:22.075",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Do you work or are you a student?",
+      "custom": {
+        "part": "1",
+        "ques": "3"
+      }
+    },
+    {
+      "from": "00:00:24.075",
+      "to": "00:00:24.525",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:27.525",
+      "to": "00:00:30.075",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "What do you like about your job?",
+      "custom": {
+        "part": "1",
+        "ques": "4"
+      }
+    },
+    {
+      "from": "00:00:32.075",
+      "to": "00:00:32.525",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:35.525",
+      "to": "00:00:37.775",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Do you enjoy reading?",
+      "custom": {
+        "part": "1",
+        "ques": "5"
+      }
+    },
+    {
+      "from": "00:00:39.775",
+      "to": "00:00:40.225",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:43.225",
+      "to": "00:00:46.125",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "What kind of books do you like to read?",
+      "custom": {
+        "part": "1",
+        "ques": "6"
+      }
+    },
+    {
+      "from": "00:00:48.125",
+      "to": "00:00:48.575",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:00:51.575",
+      "to": "00:00:55.625",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Do you prefer to spend time indoors or outdoors?",
+      "custom": {
+        "part": "1",
+        "ques": "7"
+      }
+    },
+    {
+      "from": "00:00:57.625",
+      "to": "00:00:58.075",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:01.075",
+      "to": "00:01:03.000",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "What are you from?",
+      "custom": {
+        "part": "1",
+        "ques": "8"
+      }
+    },
+    {
+      "from": "00:01:05.000",
+      "to": "00:01:05.450",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:08.450",
+      "to": "00:01:16.825",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Now, I'm going to give you a topic. I'd like you to talk about it for one to two minutes. Here is your cue card.",
+      "custom": {
+        "part": "2",
+        "ques": "1",
+        "cue_text": "Describe a useful electronic device you would like to own. You should say: what it is; how it would help your life; if it would be expensive to buy; and explain why you would like it."
+      }
+    },
+    {
+      "from": "00:01:18.825",
+      "to": "00:01:19.275",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:22.275",
+      "to": "00:01:24.200",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "What are you from?",
+      "custom": {
+        "part": "3",
+        "ques": "1"
+      }
+    },
+    {
+      "from": "00:01:26.200",
+      "to": "00:01:26.650",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:29.650",
+      "to": "00:01:34.550",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "How has technology changed the way people communicate?",
+      "custom": {
+        "part": "3",
+        "ques": "2"
+      }
+    },
+    {
+      "from": "00:01:36.550",
+      "to": "00:01:37.000",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:40.000",
+      "to": "00:01:45.175",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "Do you think people rely too much on electronic devices today?",
+      "custom": {
+        "part": "3",
+        "ques": "3"
+      }
+    },
+    {
+      "from": "00:01:47.175",
+      "to": "00:01:47.625",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    },
+    {
+      "from": "00:01:50.625",
+      "to": "00:01:52.550",
+      "wpm": "120",
+      "pause_before": "0",
+      "pause_after": "2",
+      "speaker": "Narrator",
+      "text": "What are you from?",
+      "custom": {
+        "part": "3",
+        "ques": "4"
+      }
+    },
+    {
+      "from": "00:01:54.550",
+      "to": "00:01:55.000",
+      "wpm": "110",
+      "pause_before": "0",
+      "pause_after": "3",
+      "speaker": "Candidate",
+      "text": "",
+      "custom": {
+        "mic": true
+      }
+    }
+  ]
+}
