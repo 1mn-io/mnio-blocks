@@ -7,6 +7,7 @@ console.log(`ielts_academic_reading_mock`);
 
 
 //set..
+//set..
 console.log(`ielts_academic_reading_mock`);
 (() => {
   'use strict';
@@ -30,6 +31,31 @@ console.log(`ielts_academic_reading_mock`);
     return n;
   };
 
+  // ── 0. Auto-detect prefix & all question blocks ──
+  const detectPrefix = () => {
+    const inp = form.querySelector('input[name^="q"]');
+    if (inp) {
+      const m = inp.name.match(/^(q\d+):/);
+      if (m) return m[1] + ':';
+    }
+    const que = form.querySelector('[id^="question-"]');
+    if (que) {
+      const m = que.id.match(/^question-(\d+)-\d+$/);
+      if (m) return `q${m[1]}:`;
+    }
+    return 'q110:';
+  };
+
+  const PREFIX = detectPrefix();
+  const QNUM   = PREFIX.replace(/^q/, '').replace(/:$/, '');
+
+  const allQues = $$('.que', form).filter(q => !q.classList.contains('description'));
+
+  if (!allQues.length) {
+    console.warn('[IELTS mock] No .que blocks found');
+    return;
+  }
+
   // ── 1. CSS ──
   document.head.append(mk('style', { id: 'ielts-cd-css', html: `
     html, body {
@@ -37,7 +63,6 @@ console.log(`ielts_academic_reading_mock`);
       height: 100% !important; overflow: hidden !important; background: #fff !important;
     }
 
-    /* Hide Moodle page off-screen instead of display:none so QTI inputs remain active */
     body > *:not(#ielts-cd) {
       position: absolute !important;
       left: -10000px !important;
@@ -86,15 +111,46 @@ console.log(`ielts_academic_reading_mock`);
       display: flex !important; flex-direction: row; align-items: stretch; min-height: 0;
     }
 
+    /* Uniform pane sizing: always 50/50 unless resized */
+    .cd-pane-passage,
+    .cd-pane-questions {
+      flex: 1 1 50% !important;
+      width: auto !important;
+      min-width: 0 !important;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      min-height: 0;
+      font-size: 14px;
+    }
     .cd-pane-passage {
-      flex: 0 0 50%; width: 50%; height: 100%; overflow-y: auto; overflow-x: hidden;
-      padding: 8px 20px 24px 8px; box-sizing: border-box;
-      font-size: 14px; line-height: 1.55; min-height: 0;
+      padding: 8px 20px 24px 8px;
+      line-height: 1.55;
+      border-right: 1px solid #f0f0f0;
+    }
+    .cd-pane-questions {
+      padding: 8px 8px 24px 20px;
+      line-height: 1.5;
     }
     .cd-pane-passage h2, .cd-pane-passage h3 {
       font-size: 18px; font-weight: 700; margin: 0 0 12px;
     }
     .cd-pane-passage p { margin: 0 0 12px; }
+
+    /* Hide nested fake panes if any got created inside real panes */
+    .cd-pane-passage .cd-pane-passage,
+    .cd-pane-passage .cd-pane-questions,
+    .cd-pane-questions .cd-pane-passage,
+    .cd-pane-questions .cd-pane-questions {
+      all: unset;
+      display: block !important;
+      width: auto !important;
+      height: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
 
     .cd-divider {
       flex: 0 0 16px; width: 16px; height: 100%; position: relative;
@@ -109,12 +165,6 @@ console.log(`ielts_academic_reading_mock`);
       box-shadow: 0 1px 3px rgba(0,0,0,.18);
     }
 
-    .cd-pane-questions {
-      flex: 1 1 auto; width: 50%; height: 100%; overflow-y: auto; overflow-x: hidden;
-      padding: 8px 8px 24px 20px; box-sizing: border-box;
-      font-size: 14px; line-height: 1.5; min-height: 0;
-    }
-
     #ielts-cd .que > .info,
     #ielts-cd .editquestion,
     #ielts-cd .que .info .badge,
@@ -127,7 +177,7 @@ console.log(`ielts_academic_reading_mock`);
       display: none !important;
     }
 
-    #question-47-2 {
+    #ielts-cd .que.ddwtos {
       position: absolute !important;
       left: -9999px !important;
       top: -9999px !important;
@@ -139,7 +189,7 @@ console.log(`ielts_academic_reading_mock`);
       display: block !important;
     }
 
-    /* Fake IELTS Part 2 UI */
+    /* Fake drag-drop UI */
     .cd-p2-rubric-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
     .cd-p2-rubric-desc { font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
     .cd-p2-listhead { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
@@ -159,7 +209,6 @@ console.log(`ielts_academic_reading_mock`);
     }
     .cd-p2-pill.is-used { display: none; }
 
-    /* Inline drop zones inside essay */
     .cd-drop-zone {
       display: inline-flex !important;
       align-items: center; justify-content: center;
@@ -183,7 +232,6 @@ console.log(`ielts_academic_reading_mock`);
       background: #eaf2ff;
     }
 
-    /* Prompt highlight + numbered badge for Part 1 & Part 3 */
     .ielts-prompt {
       position: relative;
       scroll-margin-top: 12px;
@@ -289,63 +337,95 @@ console.log(`ielts_academic_reading_mock`);
     .cd-pager-btn:disabled { background: #ccc; cursor: default; }
   `}));
 
-  // ── 2. Split Part 1 & Part 3 ──
-  const isPartHeader = (n) => /^(Part\s+\d+|Read\s+the\s+text)/i.test((n.textContent || '').trim());
+  // ── 2. Structural helpers ──
+  const isQuestionHeading = (el) => {
+    const txt = (el.textContent || '').trim();
+    return (el.tagName === 'H5' || el.tagName === 'H4') &&
+           /^Questions?\s+\d+/i.test(txt) &&
+           !/^Part\s+\d+/i.test(txt);
+  };
 
-  const splitQue = (que) => {
-    const passagePane = mk('div', { class: 'cd-pane-passage' });
-    const qPane = mk('div', { class: 'cd-pane-questions' });
-    if (!que) return { passagePane, qPane };
+  const isQuestionRubric = (el) =>
+    el.classList &&
+    (el.classList.contains('question-rubric') ||
+     el.classList.contains('QTIAssessmentItem__QTIAssessmentItemWrapper___gZJ1b') ||
+     el.classList.contains('DisplayTypeContainer__sectionContent___jz-Md') ||
+     el.id === 'sectionContent');
 
-    const formulation = que.querySelector('.formulation');
-    if (!formulation) return { passagePane, qPane };
+  const splitFormulation = (formulation) => {
+    const passageFrag = document.createDocumentFragment();
+    const questionsFrag = document.createDocumentFragment();
+    if (!formulation) return { passageFrag, questionsFrag };
 
     const children = Array.from(formulation.children);
-    let questionsStarted = false;
+    let inQuestions = false;
 
     for (const ch of children) {
       if (ch.tagName === 'H4' && ch.classList.contains('accesshide')) continue;
-      if (ch.tagName === 'INPUT') continue;
+      if (ch.tagName === 'INPUT' && ch.type === 'hidden') continue;
 
-      if (
-        ch.classList.contains('question-rubric') ||
-        ch.classList.contains('QTIAssessmentItem__QTIAssessmentItemWrapper___gZJ1b') ||
-        (ch.querySelector && ch.querySelector('.question-rubric, fieldset.answer, input[type="radio"], input[type="text"], input[type="checkbox"]')) ||
-        ch.classList.contains('DisplayTypeContainer__sectionContent___jz-Md') ||
-        (ch.querySelector && ch.querySelector('#sectionContent'))
-      ) {
-        questionsStarted = true;
+      if (isQuestionHeading(ch)) {
+        inQuestions = true;
+        questionsFrag.append(ch.cloneNode(true));
+        continue;
       }
 
-      if (!questionsStarted) {
-        if (isPartHeader(ch)) continue;
-        if ((ch.textContent || '').trim() !== '' || ch.tagName === 'H2' || ch.tagName === 'H3') {
-          passagePane.append(ch);
+      if (isQuestionRubric(ch)) {
+        inQuestions = true;
+        questionsFrag.append(ch.cloneNode(true));
+        continue;
+      }
+
+      if (ch.classList && ch.classList.contains('qtext')) {
+        const qtextChildren = Array.from(ch.children);
+        let splitIdx = -1;
+        for (let i = 0; i < qtextChildren.length; i++) {
+          if (isQuestionHeading(qtextChildren[i]) || isQuestionRubric(qtextChildren[i])) {
+            splitIdx = i;
+            break;
+          }
         }
+        if (splitIdx >= 0) {
+          if (splitIdx > 0) {
+            const passClone = ch.cloneNode(false);
+            for (let i = 0; i < splitIdx; i++) passClone.append(qtextChildren[i].cloneNode(true));
+            passageFrag.append(passClone);
+          }
+          const qClone = ch.cloneNode(false);
+          for (let i = splitIdx; i < qtextChildren.length; i++) qClone.append(qtextChildren[i].cloneNode(true));
+          questionsFrag.append(qClone);
+          inQuestions = true;
+        } else {
+          passageFrag.append(ch.cloneNode(true));
+        }
+        continue;
+      }
+
+      if (!inQuestions) {
+        passageFrag.append(ch.cloneNode(true));
       } else {
-        qPane.append(ch);
+        questionsFrag.append(ch.cloneNode(true));
       }
     }
-    return { passagePane, qPane };
+
+    return { passageFrag, questionsFrag };
   };
 
-  // ── 3. Build Fake IELTS Part 2 ──
-  const buildFakePart2 = () => {
-    const leftPane = mk('div', { class: 'cd-pane-passage' });
-    const rightPane = mk('div', { class: 'cd-pane-questions' });
+  // ── 3. Generic drag-drop builder (returns fragments, not panes) ──
+  const buildFakeDragDrop = (que, qStart, qCount, rubricTitle, rubricDesc) => {
+    const leftFrag = document.createDocumentFragment();
+    const rightFrag = document.createDocumentFragment();
 
-    const q2 = $('#question-47-2', form);
-    const qtext = q2?.querySelector('.qtext');
-    const hiddenInputs = [
-      $('input[name="q47:2_p1"]', form),
-      $('input[name="q47:2_p2"]', form),
-      $('input[name="q47:2_p3"]', form),
-      $('input[name="q47:2_p4"]', form)
-    ];
+    const qtext = que?.querySelector('.qtext');
+    const qIdx = que?.id?.match(/-(\d+)$/)?.[1] || '1';
+    const hiddenInputs = [];
+    for (let i = 1; i <= qCount; i++) {
+      hiddenInputs.push(form.querySelector(`input[name="${PREFIX}${qIdx}_p${i}"]`));
+    }
 
     const headingTexts = [];
     const seenChoice = new Set();
-    $$('.draghome', q2).forEach(dh => {
+    $$('.draghome', que).forEach(dh => {
       const cls = [...dh.classList].find(c => /^choice\d+$/.test(c));
       if (!cls) return;
       const val = cls.replace('choice', '');
@@ -355,13 +435,13 @@ console.log(`ielts_academic_reading_mock`);
     });
     headingTexts.sort((a, b) => Number(a.value) - Number(b.value));
 
-    const dropEls = [0, 1, 2, 3].map(idx =>
+    const dropEls = Array.from({ length: qCount }, (_, idx) =>
       mk('span', {
         class: 'cd-drop-zone',
         'data-idx': String(idx),
-        'data-q': String(14 + idx),
-        id: `ielts-q-${14 + idx}`,
-        text: String(14 + idx)
+        'data-q': String(qStart + idx),
+        id: `ielts-q-${qStart + idx}`,
+        text: String(qStart + idx)
       })
     );
 
@@ -386,7 +466,7 @@ console.log(`ielts_academic_reading_mock`);
           zone.textContent = item ? item.text : `Choice ${val}`;
           zone.classList.add('is-filled');
         } else {
-          zone.textContent = String(14 + idx);
+          zone.textContent = String(qStart + idx);
           zone.classList.remove('is-filled');
         }
       });
@@ -457,6 +537,7 @@ console.log(`ielts_academic_reading_mock`);
         const txt = (ch.textContent || '').trim();
         if (/^(Part\s+2|Read\s+the\s+text)/i.test(txt)) continue;
         if (ch.tagName === 'H3' && !txt) continue;
+        if (isQuestionHeading(ch)) break;
 
         const clone = ch.cloneNode(true);
         const placeSpans = $$('span.drop', clone);
@@ -465,36 +546,77 @@ console.log(`ielts_academic_reading_mock`);
             const z = dropEls[zoneIdx++];
             if (z) sp.replaceWith(z);
           });
-          leftPane.append(clone);
+          leftFrag.append(clone);
           continue;
         }
         if (!txt && clone.tagName === 'P') continue;
-        leftPane.append(clone);
-      }
-      while (zoneIdx < 4) {
-        leftPane.append(mk('p', {}, dropEls[zoneIdx++]));
+        leftFrag.append(clone);
       }
     }
 
-    const rubricBlock = mk('div', { class: 'cd-p2-rubric' },
-      mk('h5', { class: 'cd-p2-rubric-title', text: 'Questions 14–17' }),
-      mk('p', { class: 'cd-p2-rubric-desc', text: 'The text has four sections. Choose the correct heading for each section and move it into the gap.' }),
-      mk('div', { class: 'cd-p2-listhead', text: 'List of Headings' }),
-      mk('div', { class: 'cd-p2-headings' }, ...pillEls)
-    );
-    rightPane.append(rubricBlock);
-
-    const q3 = $('#question-47-3', form);
-    const q4 = $('#question-47-4', form);
-    if (q3) rightPane.append(q3);
-    if (q4) rightPane.append(q4);
+    if (rubricTitle || rubricDesc || pillEls.length) {
+      const rubricBlock = mk('div', { class: 'cd-p2-rubric' },
+        rubricTitle ? mk('h5', { class: 'cd-p2-rubric-title', text: rubricTitle }) : null,
+        rubricDesc ? mk('p', { class: 'cd-p2-rubric-desc', text: rubricDesc }) : null,
+        pillEls.length ? mk('div', { class: 'cd-p2-listhead', text: 'List of Headings' }) : null,
+        pillEls.length ? mk('div', { class: 'cd-p2-headings' }, ...pillEls) : null
+      );
+      rightFrag.append(rubricBlock);
+    }
 
     syncFromHidden();
-
-    return { leftPane, rightPane, dropEls, syncFromHidden };
+    return { leftFrag, rightFrag, dropEls, syncFromHidden };
   };
 
-  // ── 4. Build Shell ──
+  // ── 4. Robust part detection ──
+  const detectPartForQue = (que, fallbackIdx) => {
+    const txt = (que.textContent || '');
+
+    const pMatch = txt.match(/Part\s+([123])\b/i);
+    if (pMatch) return Number(pMatch[1]);
+
+    const rpMatch = txt.match(/READING\s+PASSAGE\s+([123])\b/i);
+    if (rpMatch) return Number(rpMatch[1]);
+
+    const qh = $$('h5, h4', que)
+      .map(h => (h.textContent || '').trim())
+      .find(t => /^Questions?\s+\d+/i.test(t));
+    if (qh) {
+      const m = qh.match(/(\d+)\s*[–-]\s*(\d+)/);
+      if (m) {
+        const start = Number(m[1]);
+        if (start >= 1 && start <= 13) return 1;
+        if (start >= 14 && start <= 26) return 2;
+        if (start >= 27 && start <= 40) return 3;
+      }
+      const single = qh.match(/Questions?\s+(\d+)/i);
+      if (single) {
+        const n = Number(single[1]);
+        if (n >= 1 && n <= 13) return 1;
+        if (n >= 14 && n <= 26) return 2;
+        if (n >= 27 && n <= 40) return 3;
+      }
+    }
+
+    if (allQues.length >= 5) {
+      if (fallbackIdx === 0) return 1;
+      if (fallbackIdx === allQues.length - 1) return 3;
+      return fallbackIdx <= Math.floor(allQues.length / 2) ? 1 : 2;
+    }
+    return 1;
+  };
+
+  const partBlocks = { 1: [], 2: [], 3: [] };
+  allQues.forEach((que, idx) => {
+    const pn = detectPartForQue(que, idx);
+    partBlocks[pn].push(que);
+  });
+
+  if (!partBlocks[1].length && allQues[0]) partBlocks[1].push(allQues[0]);
+  if (!partBlocks[2].length && allQues[1]) partBlocks[2].push(allQues[1]);
+  if (!partBlocks[3].length && allQues[allQues.length - 1]) partBlocks[3].push(allQues[allQues.length - 1]);
+
+  // ── 5. Build Shell ──
   const root = mk('div', { id: 'ielts-cd' });
 
   const top = mk('header', { class: 'cd-top' },
@@ -517,22 +639,60 @@ console.log(`ielts_academic_reading_mock`);
 
   const main = mk('main', { class: 'cd-main' });
 
-  const p1 = splitQue($('#question-47-1', form));
-  const p1Wrap = mk('div', { class: 'cd-part', 'data-part': '1' });
-  const p1Div = mk('div', { class: 'cd-divider' }, mk('div', { class: 'cd-divider-handle', text: '↔' }));
-  p1Wrap.append(p1.passagePane, p1Div, p1.qPane);
+  const partWraps = {};
+  const partPassages = {};
+  const partQs = {};
+  const partDropBuilders = [];
 
-  const p2 = buildFakePart2();
-  const p2Wrap = mk('div', { class: 'cd-part', 'data-part': '2' });
-  const p2Div = mk('div', { class: 'cd-divider' }, mk('div', { class: 'cd-divider-handle', text: '↔' }));
-  p2Wrap.append(p2.leftPane, p2Div, p2.rightPane);
+  for (const pn of [1, 2, 3]) {
+    const passagePane = mk('div', { class: 'cd-pane-passage' });
+    const qPane = mk('div', { class: 'cd-pane-questions' });
 
-  const p3 = splitQue($('#question-47-5', form));
-  const p3Wrap = mk('div', { class: 'cd-part', 'data-part': '3' });
-  const p3Div = mk('div', { class: 'cd-divider' }, mk('div', { class: 'cd-divider-handle', text: '↔' }));
-  p3Wrap.append(p3.passagePane, p3Div, p3.qPane);
+    partBlocks[pn].forEach(que => {
+      const isDragDrop = que.classList.contains('ddwtos');
+      if (isDragDrop) {
+        const firstHidden = que.querySelector('input[name*="_p1"]');
+        let qStart = 1, qCount = 5;
+        if (firstHidden) {
+          const headings = $$('h5, h4', que).map(h => (h.textContent || '').trim());
+          const qh = headings.find(t => /Questions?\s+\d+/i.test(t));
+          const hm = qh && qh.match(/(\d+)\s*[–-]\s*(\d+)/);
+          if (hm) {
+            qStart = Number(hm[1]);
+            qCount = Number(hm[2]) - qStart + 1;
+          } else {
+            const hiddenCount = $$('input[name*="_p"]', que).length;
+            qCount = hiddenCount || 5;
+            if (pn === 1) qStart = 1;
+            else if (pn === 2) qStart = 14;
+            else qStart = 27;
+          }
+        }
+        const drag = buildFakeDragDrop(que, qStart, qCount, `Questions ${qStart}–${qStart + qCount - 1}`, '');
+        passagePane.append(drag.leftFrag);
+        qPane.append(drag.rightFrag);
+        partDropBuilders.push({ pn, drag, qStart, qCount });
+        return;
+      }
 
-  const makeResizable = (divider, leftEl, container) => {
+      const formulation = que.querySelector('.formulation');
+      const split = splitFormulation(formulation);
+      passagePane.append(split.passageFrag);
+      qPane.append(split.questionsFrag);
+    });
+
+    const wrap = mk('div', { class: 'cd-part', 'data-part': String(pn) });
+    const div = mk('div', { class: 'cd-divider' }, mk('div', { class: 'cd-divider-handle', text: '↔' }));
+    wrap.append(passagePane, div, qPane);
+    makeResizable(div, passagePane, qPane, wrap);
+
+    partWraps[pn] = wrap;
+    partPassages[pn] = passagePane;
+    partQs[pn] = qPane;
+    main.append(wrap);
+  }
+
+  function makeResizable(divider, leftEl, rightEl, container) {
     let dragging = false;
     divider.addEventListener('mousedown', (e) => {
       dragging = true;
@@ -545,20 +705,17 @@ console.log(`ielts_academic_reading_mock`);
       const pct = Math.max(20, Math.min(80, ((e.clientX - rect.left) / rect.width) * 100));
       leftEl.style.flex = `0 0 ${pct}%`;
       leftEl.style.width = `${pct}%`;
+      rightEl.style.flex = `1 1 auto`;
+      rightEl.style.width = 'auto';
     });
     window.addEventListener('mouseup', () => {
       dragging = false;
       document.body.style.cursor = '';
     });
-  };
-  makeResizable(p1Div, p1.passagePane, p1Wrap);
-  makeResizable(p2Div, p2.leftPane, p2Wrap);
-  makeResizable(p3Div, p3.passagePane, p3Wrap);
+  }
 
-  main.append(p1Wrap, p2Wrap, p3Wrap);
-
-  // ── 5. Safe Question Anchor Mapping ──
-  const anchors = new Map(); // n -> { el, pane, isDrop }
+  // ── 6. Anchor mapping ──
+  const anchors = new Map();
 
   const bindPromptAnchor = (n, el, pane, isDrop = false) => {
     if (!el || !n || n < 1) return;
@@ -570,104 +727,68 @@ console.log(`ielts_academic_reading_mock`);
     anchors.set(n, { el, pane, isDrop });
   };
 
-  const scanPrompts = (rangeStart, rangeEnd, pane, rootNode) => {
+  const scanPrompts = (pane) => {
     if (!pane) return;
-    // 1) Scan paragraphs starting with "1. ..." / "18–19. ..."
     $$('p', pane).forEach(p => {
       const txt = (p.textContent || '').trim();
       const m = txt.match(/^(\d+)(?:[–-](\d+))?\s*\./);
       if (!m) return;
       const start = Number(m[1]);
       const end = m[2] ? Number(m[2]) : start;
-      if (start < rangeStart || start > rangeEnd) return;
       bindPromptAnchor(start, p, pane);
-      if (end !== start && end <= rangeEnd) bindPromptAnchor(end, p, pane);
+      if (end !== start) bindPromptAnchor(end, p, pane);
     });
 
-    // 2) Scan text inputs inside QTI / multianswer blocks
-    if (rootNode) {
-      $$('input[type="text"][name^="q47:"]', rootNode).forEach(inp => {
-        const p = inp.closest('p');
-        if (!p) return;
-
-        // First try direct leading number inside <p> like "7. When uranium..."
-        const txt = (p.textContent || '').trim();
-        const pm = txt.match(/^(\d+)\s*\./);
-        if (pm) {
-          const n = Number(pm[1]);
-          if (n >= rangeStart && n <= rangeEnd) {
-            bindPromptAnchor(n, p, pane);
-            return;
+    $$('input[type="text"][name^="q"]', pane).forEach(inp => {
+      const p = inp.closest('p');
+      if (!p) return;
+      const txt = (p.textContent || '').trim();
+      const pm = txt.match(/^(\d+)\s*\./);
+      if (pm) {
+        bindPromptAnchor(Number(pm[1]), p, pane);
+        return;
+      }
+      const m = inp.name.match(/_sub(\d+)_answer/);
+      if (!m) return;
+      const subIdx = Number(m[1]);
+      let node = p.parentElement;
+      let overall = null;
+      while (node && node !== pane) {
+        const h = node.querySelector && node.querySelector('h5, h4');
+        if (h) {
+          const hm = (h.textContent || '').match(/(\d+)\s*[–-]\s*(\d+)/);
+          if (hm) {
+            const hStart = Number(hm[1]);
+            overall = hStart + (subIdx - 1);
+            break;
           }
         }
-
-        // Otherwise map by input name index
-        const m = inp.name.match(/_sub(\d+)_answer/);
-        if (!m) return;
-        const subIdx = Number(m[1]);
-
-        // Try nearest preceding rubric heading "Questions X–Y"
-        let node = p.parentElement;
-        let overall = null;
-        while (node && node !== pane) {
-          const h = node.querySelector && node.querySelector('h5, h4');
-          if (h) {
-            const hm = (h.textContent || '').match(/(\d+)\s*[–-]\s*(\d+)/);
-            if (hm) {
-              const hStart = Number(hm[1]);
-              overall = hStart + (subIdx - 1);
-              break;
-            }
-          }
-          node = node.parentElement;
-        }
-        if (!overall) {
-          // Direct mapping fallback for Q5 sub8..14 -> Q34..40
-          if (rangeStart === 27) overall = 26 + subIdx;
-        }
-        if (overall && overall >= rangeStart && overall <= rangeEnd) {
-          bindPromptAnchor(overall, p, pane);
-        }
-      });
-    }
+        node = node.parentElement;
+      }
+      if (overall) bindPromptAnchor(overall, p, pane);
+    });
   };
 
-  scanPrompts(1, 13, p1.qPane, $('#question-47-1', form));
-  scanPrompts(27, 40, p3.qPane, $('#question-47-5', form));
-
-  // Part 2 drop zones 14–17
-  p2.dropEls.forEach((z, idx) => {
-    const n = 14 + idx;
-    z.id = `ielts-q-${n}`;
-    anchors.set(n, { el: z, pane: p2.leftPane, isDrop: true });
+  [1, 2, 3].forEach(pn => {
+    scanPrompts(partPassages[pn]);
+    scanPrompts(partQs[pn]);
   });
 
-  // Part 2: Q18–26 in rightPane
-  scanPrompts(18, 26, p2.rightPane, $('#question-47-3', form));
-  scanPrompts(18, 26, p2.rightPane, $('#question-47-4', form));
+  partDropBuilders.forEach(({ drag, qStart, qCount, pn }) => {
+    drag.dropEls.forEach((z, idx) => {
+      const n = qStart + idx;
+      z.id = `ielts-q-${n}`;
+      anchors.set(n, { el: z, pane: partPassages[pn], isDrop: true });
+    });
+  });
 
-  // ── 6. Bottom bar with per-part navigators ──
+  // ── 7. Bottom bar ──
   const foot = mk('footer', { class: 'cd-foot' });
 
   const PART_CHIPS = {
-    1: [
-      { n: 1, label: '1' }, { n: 2, label: '2' }, { n: 3, label: '3' }, { n: 4, label: '4' },
-      { n: 5, label: '5' }, { n: 6, label: '6' }, { n: 7, label: '7' }, { n: 8, label: '8' },
-      { n: 9, label: '9' }, { n: 10, label: '10' }, { n: 11, label: '11' },
-      { n: 12, label: '12' }, { n: 13, label: '13' }
-    ],
-    2: [
-      { n: 14, label: '14' }, { n: 15, label: '15' }, { n: 16, label: '16' }, { n: 17, label: '17' },
-      { n: 18, label: '18–19', anchor: 18 }, { n: 20, label: '20–21', anchor: 20 },
-      { n: 22, label: '22–23', anchor: 22 }, { n: 24, label: '24' },
-      { n: 25, label: '25' }, { n: 26, label: '26' }
-    ],
-    3: [
-      { n: 27, label: '27' }, { n: 28, label: '28' }, { n: 29, label: '29' }, { n: 30, label: '30' },
-      { n: 31, label: '31' }, { n: 32, label: '32' }, { n: 33, label: '33' },
-      { n: 34, label: '34' }, { n: 35, label: '35' }, { n: 36, label: '36' },
-      { n: 37, label: '37' }, { n: 38, label: '38' }, { n: 39, label: '39' }, { n: 40, label: '40' }
-    ]
+    1: Array.from({ length: 13 }, (_, i) => ({ n: i + 1, label: String(i + 1) })),
+    2: Array.from({ length: 13 }, (_, i) => ({ n: i + 14, label: String(i + 14) })),
+    3: Array.from({ length: 14 }, (_, i) => ({ n: i + 27, label: String(i + 27) }))
   };
 
   const partChipsEls = { 1: [], 2: [], 3: [] };
@@ -687,9 +808,7 @@ console.log(`ielts_academic_reading_mock`);
   const scrollToQuestion = (n) => {
     if (n < 1 || n > 40) return;
     const partNum = n <= 13 ? 1 : (n <= 26 ? 2 : 3);
-    if (partNum !== currentPart) {
-      setPart(partNum, false);
-    }
+    if (partNum !== currentPart) setPart(partNum, false);
     currentAnchorN = n;
 
     const a = anchors.get(n);
@@ -743,31 +862,16 @@ console.log(`ielts_academic_reading_mock`);
   const submit = mk('button', { type: 'button', class: 'cd-submit', 'aria-label': 'Submit',
     html: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
 
-  // ── Sync all real inputs before submit ──
   const syncAllFakeInputs = () => {
-    // Ensure all real q47 inputs are inside the form and enabled
-    document.querySelectorAll('input[name^="q47:"]').forEach(inp => {
-      if (!form.contains(inp)) {
-        form.appendChild(inp);
-      }
+    document.querySelectorAll('input[name^="q"]').forEach(inp => {
+      if (!form.contains(inp)) form.appendChild(inp);
       inp.removeAttribute('disabled');
-
       if (inp.type === 'radio' || inp.type === 'checkbox') {
         if (inp.checked) {
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           inp.dispatchEvent(new Event('change', { bubbles: true }));
         }
       } else if ((inp.value || '').trim() !== '') {
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    });
-
-    // Sync Part 2 drop zone values from hidden inputs explicitly
-    [1, 2, 3, 4].forEach(i => {
-      const inp = form.querySelector(`input[name="q47:2_p${i}"]`);
-      if (inp) {
-        inp.removeAttribute('disabled');
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         inp.dispatchEvent(new Event('change', { bubbles: true }));
       }
@@ -786,18 +890,13 @@ console.log(`ielts_academic_reading_mock`);
   const nextBtn = mk('button', { type: 'button', class: 'cd-pager-btn', 'aria-label': 'Next',
     html: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
 
-  foot.append(
-    footParts,
-    footChipsWrap,
-    mk('div', { class: 'cd-foot-right' }, submit)
-  );
-
+  foot.append(footParts, footChipsWrap, mk('div', { class: 'cd-foot-right' }, submit));
   const pager = mk('div', { class: 'cd-pager' }, prevBtn, nextBtn);
 
   root.append(top, rubric, main, foot, pager);
   document.body.append(root);
 
-  // ── 7. Part switching ──
+  // ── 8. Part switching ──
   const partsMeta = {
     1: { name: 'Part 1', desc: 'Read the text and answer questions 1–13.' },
     2: { name: 'Part 2', desc: 'Read the text and answer questions 14–26.' },
@@ -842,33 +941,45 @@ console.log(`ielts_academic_reading_mock`);
   f2.addEventListener('click', () => { setPart(2); scrollToQuestion(14); });
   f3.addEventListener('click', () => { setPart(3); scrollToQuestion(27); });
 
-  // ── 8. Answered state & progress counts ──
+  // ── 9. Generic answered check ──
   const isAnswered = (n) => {
-    if (n >= 1 && n <= 6) {
-      return !!$(`input[type="radio"][name="q47:1_sub${n}_answer"]:checked`, form);
-    }
-    if (n >= 7 && n <= 13) {
-      const inp = $(`input[type="text"][name="q47:1_sub${n}_answer"]`, form);
-      return !!(inp && inp.value.trim() !== '');
-    }
-    if (n >= 14 && n <= 17) {
-      const inp = $(`input[name="q47:2_p${n - 13}"]`, form);
+    const el = anchors.get(n)?.el;
+    if (!el) return false;
+
+    if (anchors.get(n).isDrop) {
+      const qIdx = n <= 5 ? 1 : (n <= 17 ? 2 : 4);
+      const offset = n <= 5 ? n : (n <= 17 ? n - 13 : n - 26);
+      const inp = form.querySelector(`input[name="${PREFIX}${qIdx}_p${offset}"]`);
       return !!(inp && inp.value && inp.value !== '0');
+    }
+
+    const radio = el.querySelector('input[type="radio"]:checked') ||
+                  el.parentElement?.querySelector('input[type="radio"]:checked');
+    if (radio) return true;
+
+    const checked = el.querySelector('input[type="checkbox"]:checked') ||
+                    el.parentElement?.querySelector('input[type="checkbox"]:checked');
+    if (checked) return true;
+
+    const txt = el.querySelector('input[type="text"]');
+    if (txt && txt.value.trim() !== '') return true;
+
+    if (n >= 11 && n <= 13) {
+      return !!form.querySelector(`input[type="radio"][name="${PREFIX}2_sub${n - 5}_answer"]:checked`);
     }
     if (n >= 18 && n <= 23) {
       const sub = Math.floor((n - 18) / 2) + 1;
-      return $$(`input[type="checkbox"][name^="q47:3_sub${sub}_choice"]`, form).some(c => c.checked);
+      return $$(`input[type="checkbox"][name^="${PREFIX}3_sub${sub}_choice"]`, form).some(c => c.checked);
     }
     if (n >= 24 && n <= 26) {
-      const inp = $(`input[type="text"][name="q47:4_sub${n - 23}_answer"]`, form);
+      const inp = form.querySelector(`input[type="text"][name="${PREFIX}4_sub${n - 23}_answer"]`);
       return !!(inp && inp.value.trim() !== '');
     }
     if (n >= 27 && n <= 33) {
-      return !!$(`input[type="radio"][name="q47:5_sub${n - 26}_answer"]:checked`, form);
+      return !!form.querySelector(`input[type="radio"][name="${PREFIX}5_sub${n - 26}_answer"]:checked`);
     }
     if (n >= 34 && n <= 40) {
-      const sub = n - 26; // 8..14
-      const inp = $(`input[type="text"][name="q47:5_sub${sub}_answer"]`, form);
+      const inp = form.querySelector(`input[type="text"][name="${PREFIX}5_sub${n - 26}_answer"]`);
       return !!(inp && inp.value.trim() !== '');
     }
     return false;
@@ -881,11 +992,9 @@ console.log(`ielts_academic_reading_mock`);
         btn.classList.toggle('is-answered', isAnswered(n));
       });
     }
-    const count1 = Array.from({length: 13}, (_, i) => i + 1).filter(isAnswered).length;
-    const count2 = [14, 15, 16, 17].filter(isAnswered).length
-      + [18, 20, 22].filter(isAnswered).length
-      + [24, 25, 26].filter(isAnswered).length;
-    const count3 = Array.from({length: 14}, (_, i) => i + 27).filter(isAnswered).length;
+    const count1 = Array.from({ length: 13 }, (_, i) => i + 1).filter(isAnswered).length;
+    const count2 = Array.from({ length: 13 }, (_, i) => i + 14).filter(isAnswered).length;
+    const count3 = Array.from({ length: 14 }, (_, i) => i + 27).filter(isAnswered).length;
     const c1 = $('#cd-count-1'); if (c1) c1.textContent = `${count1} of 13`;
     const c2 = $('#cd-count-2'); if (c2) c2.textContent = `${count2} of 13`;
     const c3 = $('#cd-count-3'); if (c3) c3.textContent = `${count3} of 14`;
@@ -894,16 +1003,8 @@ console.log(`ielts_academic_reading_mock`);
   form.addEventListener('change', refreshAll, true);
   form.addEventListener('input', refreshAll, true);
 
-  // ── 9. Continuous Previous/Next across all 40 questions ──
-  const FLAT_SEQUENCE = (() => {
-    const seq = [];
-    for (let i = 1; i <= 40; i++) {
-      // skip redundant numbers in grouped Part 2 questions
-      if (i === 19 || i === 21 || i === 23) continue;
-      seq.push(i);
-    }
-    return seq;
-  })();
+  // ── 10. Continuous pager ──
+  const FLAT_SEQUENCE = Array.from({ length: 40 }, (_, i) => i + 1);
 
   const stepGlobal = (dir) => {
     let idx = FLAT_SEQUENCE.indexOf(currentAnchorN);
@@ -918,7 +1019,5 @@ console.log(`ielts_academic_reading_mock`);
   // Boot
   setPart(1, false);
   refreshAll();
-  setTimeout(() => {
-    scrollToQuestion(1);
-  }, 50);
+  setTimeout(() => scrollToQuestion(1), 50);
 })();
