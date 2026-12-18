@@ -12,8 +12,27 @@ console.log(`ielts_academic_speaking_mock`);
   // ===========================================================================
   // CONFIG
   // ===========================================================================
-  const AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_speaking_mock/sample/speaking_test.wav';
-  const DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_speaking_mock/sample/speaking_test.json';
+  let AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_speaking_mock/sample/speaking_test.wav';
+  let DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_speaking_mock/sample/speaking_test.json';
+
+
+
+
+  try {
+    let _d = JSON.parse(document.querySelector("[data-mnio]").getAttribute("data-mnio"));
+    AUDIO_URL = _d[`audio_url`];
+    DIALOG_URL = _d[`audio_text`];
+  } catch (err) {
+    console.error(err);
+    return;
+  }
+
+  
+
+
+
+
+
 
   const RED    = '#c8102e';
   const NAVY   = '#1a2a5b';
@@ -29,7 +48,6 @@ console.log(`ielts_academic_speaking_mock`);
     audioEl: null,
     mediaStream: null,
 
-    // Per-part storage now holds array of { cue, chunks } per mic window
     recordedByPart: { 1: [], 2: [], 3: [] },
 
     currentPart: 1,
@@ -44,7 +62,6 @@ console.log(`ielts_academic_speaking_mock`);
     activeMicCue: null,
     partActive: false,
 
-    // Current mic window recorder
     micWindowRecorder: null,
     micWindowChunks: [],
     micWindowCue: null,
@@ -328,8 +345,6 @@ console.log(`ielts_academic_speaking_mock`);
 
   // ===========================================================================
   // PER-WINDOW MIC RECORDING
-  // Each "mic": true Candidate cue starts a fresh MediaRecorder.
-  // The recording is stopped at micOffAt and stored with its cue.
   // ===========================================================================
   function startMicWindow(cue) {
     if (!state.mediaStream || state.micWindowRecorder) return;
@@ -664,7 +679,7 @@ console.log(`ielts_academic_speaking_mock`);
   }
 
   // ===========================================================================
-  // END OF PART REVIEW (simple static preview)
+  // END OF PART REVIEW
   // ===========================================================================
   async function screenEndOfPart(part, title, nextPartLabel) {
     setTitle(title);
@@ -755,7 +770,7 @@ console.log(`ielts_academic_speaking_mock`);
   }
 
   // ===========================================================================
-  // FINAL PREVIEW + MERGE (OVERLAY) + UPLOAD + SUBMIT
+  // FINAL PREVIEW
   // ===========================================================================
   async function screenFinalPreviewAndSubmit() {
     setTitle('Free Mock Test');
@@ -781,8 +796,7 @@ console.log(`ielts_academic_speaking_mock`);
   }
 
   // ===========================================================================
-  // MERGE — overlay each recorded mic window at its cue.from on the
-  // original timeline. Candidate voice will appear exactly when spoken.
+  // MERGE — overlay mic windows at cue.from
   // ===========================================================================
   async function mergeRecordingsToWav() {
     const origResp = await fetch(AUDIO_URL);
@@ -793,7 +807,6 @@ console.log(`ielts_academic_speaking_mock`);
     const sampleRate = origAudio.sampleRate;
     const numCh = Math.max(origAudio.numberOfChannels, 1);
 
-    // Decode every mic-window recording
     const windows = [];
     for (const p of [1, 2, 3]) {
       for (const entry of state.recordedByPart[p]) {
@@ -808,7 +821,6 @@ console.log(`ielts_academic_speaking_mock`);
     }
     console.log('Merging mic windows:', windows.length);
 
-    // Compute total length
     let maxEnd = origAudio.length;
     for (const w of windows) {
       const startSample = Math.round(w.cue.from * sampleRate);
@@ -818,13 +830,11 @@ console.log(`ielts_academic_speaking_mock`);
 
     const merged = ctx.createBuffer(numCh, maxEnd, sampleRate);
 
-    // 1) Copy original audio from 0
     for (let ch = 0; ch < numCh; ch++) {
       const src = origAudio.getChannelData(Math.min(ch, origAudio.numberOfChannels - 1));
       merged.getChannelData(ch).set(src, 0);
     }
 
-    // 2) Overlay each mic window at cue.from
     for (const w of windows) {
       const offsetSamples = Math.round(w.cue.from * sampleRate);
       for (let ch = 0; ch < numCh; ch++) {
@@ -869,10 +879,22 @@ console.log(`ielts_academic_speaking_mock`);
   }
 
   // ===========================================================================
-  // MOODLE UPLOAD + FORM SUBMIT
+  // MOODLE UPLOAD + FORM SUBMIT (verified against inspected network fields)
+  //
+  // Fields sent (per manual upload capture):
+  //   POST repository/repository_ajax.php?action=upload
+  //   repo_upload_file  : (binary wav)
+  //   sesskey           : from form
+  //   repo_id           : 5           (Local Filesystem repo on this site)
+  //   itemid            : from form   (q115:1_attachments)
+  //   author            : M.cfg.fullname || 'Admin User'
+  //   savepath          : '/'
+  //   title             : filename
+  //   ctx_id            : parsed from noscript or M.cfg.contextid
   // ===========================================================================
   async function uploadToMoodleAndSubmit(blob, filename) {
-    const form = document.getElementById('responseform') || document.querySelector('form[action*="processattempt.php"]');
+    const form = document.getElementById('responseform') ||
+                 document.querySelector('form[action*="processattempt.php"]');
     if (!form) {
       console.warn('responseform not found');
       return;
@@ -888,39 +910,83 @@ console.log(`ielts_academic_speaking_mock`);
       return;
     }
 
+    // ctx_id: parse from noscript fallback or M.cfg
+    let ctxId = null;
+    const noscript = form.querySelector('noscript');
+    if (noscript) {
+      const m = (noscript.innerHTML || '').match(/ctx_id=(\d+)/);
+      if (m) ctxId = m[1];
+    }
+    if (!ctxId && window.M?.cfg?.contextid) ctxId = String(window.M.cfg.contextid);
+
+    // author: logged-in user's full name (falls back to 'Admin User')
+    const author = window.M?.cfg?.fullname || 'Admin User';
+
+    // repo_id: 5 = Local Filesystem / Upload repo on this Moodle site
+    const repoId = '5';
+
+    console.log('⬆️ Uploading to Moodle:', {
+      filename,
+      blobSize: blob.size,
+      itemid,
+      sesskey,
+      ctxId,
+      repoId,
+      author,
+    });
+
     const fd = new FormData();
-    fd.append('action', 'upload');
     fd.append('repo_upload_file', blob, filename);
-    fd.append('itemid', itemid);
-    fd.append('sesskey', sesskey);
-    fd.append('env', 'filemanager');
-    fd.append('author', 'IELTS Candidate');
-    fd.append('title', filename);
+    fd.append('sesskey',          sesskey);
+    fd.append('repo_id',          repoId);
+    fd.append('itemid',           itemid);
+    fd.append('author',           author);
+    fd.append('savepath',         '/');
+    fd.append('title',            filename);
+    if (ctxId) fd.append('ctx_id', ctxId);
 
-    const uploadUrl = (new URL('repository/repository_ajax.php?action=upload', location.origin)).href;
+    const uploadUrl =
+      new URL('repository/repository_ajax.php?action=upload', location.origin).href;
 
-    let uploaded = null;
     try {
-      const res = await fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' });
-      uploaded = await res.json();
-      console.log('Moodle upload response:', uploaded);
-    } catch (e) {
-      console.error('Moodle upload failed:', e);
-    }
+      const res  = await fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch { json = { raw: text.slice(0, 300) }; }
 
-    const answerTextarea = form.querySelector('textarea[name$="_answer"]');
-    if (answerTextarea && uploaded?.url) {
-      answerTextarea.value = `<p>Speaking test audio:</p><p><audio controls src="${uploaded.url}"></audio></p>`;
-      const tinymce = window.tinyMCE;
-      if (tinymce && tinymce.get(answerTextarea.id)) {
-        tinymce.get(answerTextarea.id).setContent(answerTextarea.value);
-        tinymce.get(answerTextarea.id).save();
+      console.log('📥 Moodle upload response:', res.status, json);
+
+      if (!res.ok || json?.error) {
+        console.error('❌ Upload rejected:', json);
+        return;
       }
+
+      // Some Moodle responses return the file URL under `url` or `fileurl`
+      const uploadedUrl = json?.url || json?.fileurl || null;
+      if (uploadedUrl) {
+        // Reflect the uploaded audio in the TinyMCE answer field as well
+        const answerTextarea = form.querySelector('textarea[name$="_answer"]');
+        if (answerTextarea) {
+          answerTextarea.value =
+            `<p>Speaking test audio:</p><p><audio controls src="${uploadedUrl}"></audio></p>`;
+          const tinymce = window.tinyMCE;
+          if (tinymce && tinymce.get(answerTextarea.id)) {
+            tinymce.get(answerTextarea.id).setContent(answerTextarea.value);
+            tinymce.get(answerTextarea.id).save();
+          }
+        }
+      }
+    } catch (e) {
+      console.error('❌ Moodle upload failed:', e);
+      return;
     }
 
+    // Submit the form via the native "Finish attempt ..." button so Moodle
+    // persists the draft attachment into the quiz attempt.
     const finishBtn = form.querySelector('#mod_quiz-next-nav, input[name="next"]');
     if (finishBtn) {
       await sleep(400);
+      console.log('🖱 Submitting attempt via:', finishBtn.id || finishBtn.name);
       finishBtn.click();
     } else {
       form.submit();
