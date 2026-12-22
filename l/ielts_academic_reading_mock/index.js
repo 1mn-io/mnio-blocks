@@ -7,6 +7,7 @@ console.log(`ielts_academic_reading_mock`);
 
 
 //set..
+//set..
 console.log(`ielts_academic_reading_mock`);
 (() => {
   'use strict';
@@ -110,7 +111,6 @@ console.log(`ielts_academic_reading_mock`);
       display: flex !important; flex-direction: row; align-items: stretch; min-height: 0;
     }
 
-    /* Uniform pane sizing: always 50/50 unless resized */
     .cd-pane-passage,
     .cd-pane-questions {
       flex: 1 1 50% !important;
@@ -137,7 +137,6 @@ console.log(`ielts_academic_reading_mock`);
     }
     .cd-pane-passage p { margin: 0 0 12px; }
 
-    /* Hide nested fake panes if any got created inside real panes */
     .cd-pane-passage .cd-pane-passage,
     .cd-pane-passage .cd-pane-questions,
     .cd-pane-questions .cd-pane-passage,
@@ -188,7 +187,6 @@ console.log(`ielts_academic_reading_mock`);
       display: block !important;
     }
 
-    /* Fake drag-drop UI */
     .cd-p2-rubric-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
     .cd-p2-rubric-desc { font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
     .cd-p2-listhead { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
@@ -280,7 +278,6 @@ console.log(`ielts_academic_reading_mock`);
       display: block !important;
     }
 
-    /* Bottom bar */
     .cd-foot {
       height: 52px; flex: 0 0 52px;
       display: grid; grid-template-columns: auto 1fr auto;
@@ -417,8 +414,14 @@ console.log(`ielts_academic_reading_mock`);
 
     const qtext = que?.querySelector('.qtext');
     const qIdx = que?.id?.match(/-(\d+)$/)?.[1] || '1';
+
+    // Count real drop placeholders in this block — don't trust the heading regex.
+    const realDropCount = $$('span.drop', qtext).length;
+    const hiddenCount = $$('input[name*="_p"]', que).length;
+    const actualCount = Math.max(realDropCount, hiddenCount, qCount || 0, 1);
+
     const hiddenInputs = [];
-    for (let i = 1; i <= qCount; i++) {
+    for (let i = 1; i <= actualCount; i++) {
       hiddenInputs.push(form.querySelector(`input[name="${PREFIX}${qIdx}_p${i}"]`));
     }
 
@@ -434,15 +437,17 @@ console.log(`ielts_academic_reading_mock`);
     });
     headingTexts.sort((a, b) => Number(a.value) - Number(b.value));
 
-    const dropEls = Array.from({ length: qCount }, (_, idx) =>
-      mk('span', {
+    const dropEls = Array.from({ length: actualCount }, (_, idx) => {
+      const z = mk('span', {
         class: 'cd-drop-zone',
         'data-idx': String(idx),
         'data-q': String(qStart + idx),
         id: `ielts-q-${qStart + idx}`,
         text: String(qStart + idx)
-      })
-    );
+      });
+      z._hiddenInput = hiddenInputs[idx] || null;
+      return z;
+    });
 
     const pillEls = headingTexts.map(item =>
       mk('div', {
@@ -543,7 +548,12 @@ console.log(`ielts_academic_reading_mock`);
         if (placeSpans.length) {
           placeSpans.forEach(sp => {
             const z = dropEls[zoneIdx++];
-            if (z) sp.replaceWith(z);
+            if (z) {
+              sp.replaceWith(z);
+            } else {
+              console.warn('[IELTS mock] ran out of drop zones at idx', zoneIdx - 1,
+                           '— keeping placeholder span');
+            }
           });
           leftFrag.append(clone);
           continue;
@@ -564,7 +574,7 @@ console.log(`ielts_academic_reading_mock`);
     }
 
     syncFromHidden();
-    return { leftFrag, rightFrag, dropEls, syncFromHidden };
+    return { leftFrag, rightFrag, dropEls, syncFromHidden, actualCount };
   };
 
   // ── 4. Robust part detection ──
@@ -650,27 +660,33 @@ console.log(`ielts_academic_reading_mock`);
     partBlocks[pn].forEach(que => {
       const isDragDrop = que.classList.contains('ddwtos');
       if (isDragDrop) {
-        const firstHidden = que.querySelector('input[name*="_p1"]');
-        let qStart = 1, qCount = 5;
-        if (firstHidden) {
-          const headings = $$('h5, h4', que).map(h => (h.textContent || '').trim());
-          const qh = headings.find(t => /Questions?\s+\d+/i.test(t));
-          const hm = qh && qh.match(/(\d+)\s*[–-]\s*(\d+)/);
+        // Determine qStart/qCount from heading if possible; otherwise fall back.
+        let qStart = pn === 1 ? 1 : (pn === 2 ? 14 : 27);
+        let qCount = 0;
+
+        const headings = $$('h5, h4', que).map(h => (h.textContent || '').trim());
+        const qh = headings.find(t => /Questions?\s+\d+/i.test(t));
+        if (qh) {
+          const hm = qh.match(/(\d+)\s*[–-]\s*(\d+)/);
           if (hm) {
             qStart = Number(hm[1]);
             qCount = Number(hm[2]) - qStart + 1;
           } else {
-            const hiddenCount = $$('input[name*="_p"]', que).length;
-            qCount = hiddenCount || 5;
-            if (pn === 1) qStart = 1;
-            else if (pn === 2) qStart = 14;
-            else qStart = 27;
+            const sm = qh.match(/Questions?\s+(\d+)/i);
+            if (sm) { qStart = Number(sm[1]); qCount = 1; }
           }
         }
-        const drag = buildFakeDragDrop(que, qStart, qCount, `Questions ${qStart}–${qStart + qCount - 1}`, '');
+
+        // Real count will be figured out inside buildFakeDragDrop from span.drop.
+        const drag = buildFakeDragDrop(
+          que, qStart, qCount,
+          `Questions ${qStart}–${qStart + Math.max(qCount, 1) - 1}`,
+          ''
+        );
+
         passagePane.append(drag.leftFrag);
         qPane.append(drag.rightFrag);
-        partDropBuilders.push({ pn, drag, qStart, qCount });
+        partDropBuilders.push({ pn, drag, qStart, qCount: drag.actualCount });
         return;
       }
 
@@ -942,14 +958,18 @@ console.log(`ielts_academic_reading_mock`);
 
   // ── 9. Generic answered check ──
   const isAnswered = (n) => {
-    const el = anchors.get(n)?.el;
-    if (!el) return false;
+    const a = anchors.get(n);
+    if (!a) return false;
+    const el = a.el;
 
-    if (anchors.get(n).isDrop) {
-      const qIdx = n <= 5 ? 1 : (n <= 17 ? 2 : 4);
-      const offset = n <= 5 ? n : (n <= 17 ? n - 13 : n - 26);
-      const inp = form.querySelector(`input[name="${PREFIX}${qIdx}_p${offset}"]`);
-      return !!(inp && inp.value && inp.value !== '0');
+    if (a.isDrop) {
+      // Use the hidden input reference stored on the drop zone.
+      const inp = el._hiddenInput;
+      if (inp) return !!(inp.value && inp.value !== '0');
+      // Fallback: look up by name using the drop zone's data-idx.
+      const idx = Number(el.dataset.idx || 0) + 1;
+      const anyInp = form.querySelector(`input[name^="${PREFIX}"][name$="_p${idx}"]`);
+      return !!(anyInp && anyInp.value && anyInp.value !== '0');
     }
 
     const radio = el.querySelector('input[type="radio"]:checked') ||
