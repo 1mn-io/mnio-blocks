@@ -214,7 +214,6 @@ console.log(`ielts_academic_listening_mock`);
       max-width: 100% !important;
     }
 
-    /* Description blocks (script / data-mnio / answers) are empty — no spacing */
     body.ielts-mock #responseform .que.description,
     body.ielts-mock #responseform .que.informationitem{
       margin: 0 !important;
@@ -676,7 +675,6 @@ console.log(`ielts_academic_listening_mock`);
     };
 
     const promptNumberForQue = (que) => {
-      // Look for a <strong>N</strong> or <b>N</b> prompt at the start of .qtext
       const strongs = $$('.qtext strong, .qtext b', que);
       for (const el of strongs) {
         const t = (el.textContent || '').trim();
@@ -721,7 +719,6 @@ console.log(`ielts_academic_listening_mock`);
       display: getComputedStyle(e).display
     })));
 
-    // ── Shell ──
     const forceFullWidth = () => {
       let el = form;
       while (el && el !== document.documentElement) {
@@ -815,6 +812,24 @@ console.log(`ielts_academic_listening_mock`);
 
     form.insertBefore(shell, form.firstChild);
     forceFullWidth();
+
+    // ── Submit button wiring (restored) ──
+    const submitWrap = $('.submitbtns', form);
+    if (submitWrap) {
+      submitWrap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;';
+    }
+
+    const realSubmit = $('#mod_quiz-next-nav');
+    const checkBtn = $('#ielts-bb-check', bottombar);
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => {
+        if (realSubmit) {
+          realSubmit.click();
+        } else {
+          form.submit();
+        }
+      });
+    }
 
     // ── Bottom bar + navigation ──
     const bbPartLabel = $('.ielts-bb-part', bottombar);
