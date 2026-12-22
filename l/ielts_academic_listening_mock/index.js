@@ -16,7 +16,6 @@ console.log(`ielts_academic_listening_mock`);
   let AUDIO_URL  = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test.wav';
   let DIALOG_URL = 'https://1mn-io.github.io/mnio-blocks/l/ielts_academic_listening_mock/sample/listen_test_dialog.json';
 
-
   try {
     let _d = JSON.parse(document.querySelector("[data-mnio]").getAttribute("data-mnio"));
     AUDIO_URL = _d[`audio_url`].replace(`brokenfile.php#/`, `draftfile.php/`);
@@ -25,7 +24,6 @@ console.log(`ielts_academic_listening_mock`);
     console.error(err);
     return;
   }
-
 
   const CSS = `
     :root{
@@ -53,7 +51,6 @@ console.log(`ielts_academic_listening_mock`);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
     }
 
-    /* Hide Moodle outer chrome safely */
     body.ielts-mock .ls-topbar,
     body.ielts-mock .ls-nav-focusbar,
     body.ielts-mock #theme_boost-drawers-courseindex,
@@ -82,7 +79,6 @@ console.log(`ielts_academic_listening_mock`);
       display:none !important;
     }
 
-    /* Hide original Moodle question meta info */
     body.ielts-mock #responseform .que > .info,
     body.ielts-mock #responseform .que .editquestion,
     body.ielts-mock #responseform .que .questionflag,
@@ -116,7 +112,6 @@ console.log(`ielts_academic_listening_mock`);
       overflow:hidden;
     }
 
-    /* Top Bar */
     .ielts-topbar{
       position:sticky;
       top:0;
@@ -179,7 +174,6 @@ console.log(`ielts_academic_listening_mock`);
     .ielts-topbar .ielts-icbtn:hover{ background:#f1f2f4; }
     .ielts-topbar .ielts-ic{ width:20px; height:20px; }
 
-    /* Main Scrolling Content Area */
     .ielts-work{
       flex:1 1 auto;
       width:100%;
@@ -198,7 +192,6 @@ console.log(`ielts_academic_listening_mock`);
       width: 100%;
     }
 
-    /* Part Banner / Grey Rubric Box */
     .ielts-part-banner{
       background: var(--ip-panel);
       border: 1px solid #d5ddd7;
@@ -208,12 +201,10 @@ console.log(`ielts_academic_listening_mock`);
       color: var(--ip-ink);
     }
 
-    /* Hide parts by default until triggered by audio/dialog */
     .ielts-hidden-until-trigger{
       display: none !important;
     }
 
-    /* Question Blocks */
     body.ielts-mock #responseform .que{
       margin: 0 0 32px 0 !important;
       padding: 0 !important;
@@ -221,6 +212,12 @@ console.log(`ielts_academic_listening_mock`);
       background: transparent !important;
       width: 100% !important;
       max-width: 100% !important;
+    }
+
+    /* Description blocks (script / data-mnio / answers) are empty — no spacing */
+    body.ielts-mock #responseform .que.description,
+    body.ielts-mock #responseform .que.informationitem{
+      margin: 0 !important;
     }
 
     body.ielts-mock #responseform .que .content,
@@ -254,44 +251,6 @@ console.log(`ielts_academic_listening_mock`);
       color: #111;
     }
 
-    /* =========================================================
-       PART 1 NOTES LAYOUT (QTIAssessmentItem 2-column pairing)
-       ========================================================= */
-    body.ielts-mock #responseform .QTIAssessmentItem__QTIAssessmentItemWrapper___gZJ1b{
-      margin-top: 10px;
-      font-size: 14px;
-      color: #111;
-    }
-    .ielts-notes-table{
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .ielts-notes-row{
-      display: grid;
-      grid-template-columns: 150px 1fr;
-      align-items: center;
-      gap: 12px;
-      min-height: 32px;
-      line-height: 1.6;
-    }
-    .ielts-notes-row .notes-label{
-      font-weight: 500;
-      color: #111;
-    }
-    .ielts-notes-row .notes-detail{
-      color: #111;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .ielts-notes-row .notes-detail.empty-detail{
-      display: none;
-    }
-
-    /* Text inputs (Part 1 notes, Part 4 table/notes) */
     body.ielts-mock #responseform input[type="text"]{
       border: 1px solid #444 !important;
       border-radius: 4px !important;
@@ -318,9 +277,6 @@ console.log(`ielts_academic_listening_mock`);
       box-shadow: 0 0 0 3px rgba(11,102,112,0.28) !important;
     }
 
-    /* =========================================================
-       DRAG & DROP MATCHING (Part 2, Part 3)
-       ========================================================= */
     body.ielts-mock .draghome.user-select-none{
       display: inline-flex !important;
       align-items: center !important;
@@ -408,7 +364,6 @@ console.log(`ielts_academic_listening_mock`);
       border-radius: 4px;
     }
 
-    /* PART 2 STAFF RESPONSIBILITIES CLEAN ALIGNED GRID */
     .ielts-match-row{
       display: flex !important;
       align-items: center !important;
@@ -440,47 +395,6 @@ console.log(`ielts_academic_listening_mock`);
       justify-content: center !important;
     }
 
-    /* Map / Flowchart drag-drop backgrounds */
-    body.ielts-mock .ddarea{
-      position: relative;
-      margin: 14px 0;
-    }
-    body.ielts-mock .droparea{
-      position: relative;
-      display: inline-block;
-      max-width: 100%;
-    }
-    body.ielts-mock .dropbackground{
-      max-width: 100%;
-      height: auto;
-      display: block;
-      border: 1px solid #e2e5e9;
-      border-radius: 4px;
-    }
-    body.ielts-mock .dropzones{
-      position: absolute;
-      inset: 0;
-    }
-    body.ielts-mock .dropzones .dropzone{
-      position: absolute !important;
-      margin: 0 !important;
-      height: var(--gap-h) !important;
-      min-height: var(--gap-h) !important;
-      padding: 0 4px !important;
-      background: rgba(255,255,255,0.92) !important;
-    }
-    body.ielts-mock .draghomes{
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px;
-      border-top: 1px dashed #d9dde3;
-      background: #fafafa;
-      border-radius: 4px;
-    }
-
-    /* Radio buttons (Part 4 Q31-32) */
     body.ielts-mock #responseform fieldset.ablock{
       border: 0 !important;
       padding: 0 !important;
@@ -516,7 +430,6 @@ console.log(`ielts_academic_listening_mock`);
       display: none !important;
     }
 
-    /* Bottom Bar */
     .ielts-bottombar{
       position:fixed;
       left:0;
@@ -644,9 +557,6 @@ console.log(`ielts_academic_listening_mock`);
       color:#fff;
     }
 
-    /* =========================================================
-       IELTS AUDIO START OVERLAY (Matches Reference UI)
-       ========================================================= */
     .ielts-audio-overlay{
       position: fixed;
       inset: 0;
@@ -730,123 +640,6 @@ console.log(`ielts_academic_listening_mock`);
     return Number(ts) || 0;
   };
 
-  const formatPart1Notes = (q1) => {
-    if (!q1) return;
-    const wrapper = q1.querySelector('.QTIAssessmentItem__QTIAssessmentItemWrapper___gZJ1b');
-    if (!wrapper) return;
-
-    const containers = Array.from(wrapper.children).filter(el => el.classList.contains('container'));
-    const table = document.createElement('div');
-    table.className = 'ielts-notes-table';
-
-    let i = 0;
-    while (i < containers.length) {
-      const left = containers[i];
-      const right = containers[i + 1];
-      const leftText = left ? left.textContent.replace(/\u00a0/g, ' ').trim() : '';
-      const rightText = right ? right.textContent.replace(/\u00a0/g, ' ').trim() : '';
-
-      if (leftText && !left.querySelector('input') && right && !rightText && !right.querySelector('input')) {
-        i += 2;
-        continue;
-      }
-
-      const row = document.createElement('div');
-      row.className = 'ielts-notes-row';
-
-      if (leftText) {
-        const labelEl = document.createElement('div');
-        labelEl.className = 'notes-label';
-        labelEl.innerHTML = left.innerHTML;
-        row.appendChild(labelEl);
-
-        const detailEl = document.createElement('div');
-        detailEl.className = 'notes-detail';
-        if (right && rightText) {
-          detailEl.innerHTML = right.innerHTML;
-          row.appendChild(detailEl);
-          i += 2;
-        } else {
-          detailEl.classList.add('empty-detail');
-          row.appendChild(detailEl);
-          i += 1;
-        }
-        table.appendChild(row);
-      } else if (rightText) {
-        const labelEl = document.createElement('div');
-        labelEl.className = 'notes-label';
-        row.appendChild(labelEl);
-
-        const detailEl = document.createElement('div');
-        detailEl.className = 'notes-detail';
-        detailEl.innerHTML = right.innerHTML;
-        row.appendChild(detailEl);
-        table.appendChild(row);
-        i += 2;
-      } else {
-        i += 2;
-      }
-    }
-
-    if (table.children.length) {
-      wrapper.innerHTML = '';
-      wrapper.appendChild(table);
-    }
-  };
-
-  const formatPart2Rows = (q2) => {
-    if (!q2) return;
-    const paras = $$('.listeningMatching1 p', q2);
-    paras.forEach(p => {
-      if (!p.querySelector('.drop')) return;
-      const html = p.innerHTML;
-      const personMatch = html.match(/^(.*?\(\s*(?:<span[^>]*>)?\s*\d+\s*\)?)\s*(<span class="place)/i)
-        || html.match(/^([^<]*?\(\d+\)\s*)\s*(.*)$/);
-      if (personMatch && personMatch[2] && personMatch[2].includes('place')) {
-        const personText = personMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-        const restHtml = personMatch[2];
-        p.innerHTML = '';
-        p.classList.add('ielts-match-row');
-
-        const personEl = document.createElement('span');
-        personEl.className = 'ielts-match-person';
-        personEl.textContent = personText;
-
-        const slotEl = document.createElement('span');
-        slotEl.className = 'ielts-match-slot';
-        slotEl.innerHTML = restHtml;
-
-        p.appendChild(personEl);
-        p.appendChild(slotEl);
-      }
-    });
-  };
-
-  const detectPartOfQue = (que, idx) => {
-    const txt = (que.textContent || '');
-    const headings = $$('h4, h5, h6', que).map(h => (h.textContent || '').trim());
-    for (const h of headings) {
-      const rangeM = h.match(/(\d+)\s*[–-]\s*(\d+)/);
-      if (rangeM) {
-        const start = Number(rangeM[1]);
-        return start <= 10 ? 1 : (start <= 20 ? 2 : (start <= 30 ? 3 : 4));
-      }
-      const singleM = h.match(/Questions?\s+(\d+)/i);
-      if (singleM) {
-        const n = Number(singleM[1]);
-        return n <= 10 ? 1 : (n <= 20 ? 2 : (n <= 30 ? 3 : 4));
-      }
-    }
-    if (/Part\s+([1-4])/i.test(txt)) {
-      const m = txt.match(/Part\s+([1-4])/i);
-      if (m) return Number(m[1]);
-    }
-    if (idx === 0) return 1;
-    if (idx === 1 || idx === 2) return 2;
-    if (idx === 3 || idx === 4) return 3;
-    return 4;
-  };
-
   const init = () => {
     const form = $('#responseform');
     if (!form) return false;
@@ -854,6 +647,81 @@ console.log(`ielts_academic_listening_mock`);
     document.body.classList.add('ielts-mock');
     form.classList.add('ielts-form');
 
+    const hideBlock = (el) => {
+      if (!el) return;
+      el.classList.add('ielts-hidden-until-trigger');
+      el.style.setProperty('display', 'none', 'important');
+      el.dataset.ieltsHidden = '1';
+    };
+    const showBlock = (el) => {
+      if (!el) return;
+      el.classList.remove('ielts-hidden-until-trigger');
+      el.style.removeProperty('display');
+      delete el.dataset.ieltsHidden;
+    };
+
+    const queBlocks = $$('.que', form);
+    const partContainerMap = { 1: [], 2: [], 3: [], 4: [] };
+
+    const headingStartForQue = (que) => {
+      const headings = $$('h4, h5, h6', que);
+      for (const h of headings) {
+        const txt = (h.textContent || '').trim();
+        const rangeM = txt.match(/(\d+)\s*[–-]\s*(\d+)/);
+        if (rangeM) return Number(rangeM[1]);
+        const singleM = txt.match(/Questions?\s+(\d+)/i);
+        if (singleM) return Number(singleM[1]);
+      }
+      return null;
+    };
+
+    const promptNumberForQue = (que) => {
+      // Look for a <strong>N</strong> or <b>N</b> prompt at the start of .qtext
+      const strongs = $$('.qtext strong, .qtext b', que);
+      for (const el of strongs) {
+        const t = (el.textContent || '').trim();
+        if (/^\d{1,2}$/.test(t)) {
+          const n = parseInt(t, 10);
+          if (n >= 1 && n <= 40) return n;
+        }
+      }
+      return null;
+    };
+
+    const partForNumber = (n) => n <= 10 ? 1 : (n <= 20 ? 2 : (n <= 30 ? 3 : 4));
+
+    const classifyQue = (que) => {
+      const start = headingStartForQue(que);
+      if (start != null) return partForNumber(start);
+      const promptN = promptNumberForQue(que);
+      if (promptN != null) return partForNumber(promptN);
+      const m = (que.textContent || '').match(/Part\s+([1-4])/i);
+      if (m) return Number(m[1]);
+      return null;
+    };
+
+    queBlocks.forEach(que => {
+      if (que.classList.contains('description') || que.classList.contains('informationitem')) return;
+      const part = classifyQue(que);
+      if (!part) {
+        console.warn('[IELTS] Unclassified, force-hiding:', que.id);
+        hideBlock(que);
+        return;
+      }
+      partContainerMap[part].push(que);
+    });
+
+    Object.values(partContainerMap).flat().forEach(hideBlock);
+
+    console.log('[IELTS] partContainerMap:', Object.fromEntries(
+      Object.entries(partContainerMap).map(([k, v]) => [k, v.map(e => e.id)])
+    ));
+    console.log('[IELTS] visibility:', queBlocks.map(e => ({
+      id: e.id,
+      display: getComputedStyle(e).display
+    })));
+
+    // ── Shell ──
     const forceFullWidth = () => {
       let el = form;
       while (el && el !== document.documentElement) {
@@ -864,13 +732,11 @@ console.log(`ielts_academic_listening_mock`);
         el.style.setProperty('box-sizing', 'border-box', 'important');
         el = el.parentElement;
       }
-
       document.querySelectorAll('body > *').forEach(child => {
         if (child === form || child.contains(form)) return;
         if (['SCRIPT','STYLE','LINK','META'].includes(child.tagName)) return;
         child.style.setProperty('display', 'none', 'important');
       });
-
       el = form;
       while (el && el !== document.body) {
         const parent = el.parentElement;
@@ -921,148 +787,7 @@ console.log(`ielts_academic_listening_mock`);
     const contentInner = document.createElement('div');
     contentInner.className = 'ielts-content-inner';
 
-    const questions = $$('.que', form);
-    questions.forEach(q => {
-      contentInner.appendChild(q);
-    });
-
-    const q1 = questions[0];
-    formatPart1Notes(q1);
-
-    if (q1) {
-      const q1Rubric = q1.querySelector('.question-rubric');
-      if (q1Rubric) {
-        q1Rubric.classList.add('ielts-part-banner');
-        const h4 = q1.querySelector('h4.autolink');
-        const pInstr = q1.querySelector('p[id^="sectionRubricInstructions"]');
-        if (h4) {
-          h4.style.fontSize = '14px';
-          h4.style.fontWeight = '700';
-          h4.style.margin = '0 0 4px 0';
-          q1Rubric.insertBefore(h4, q1Rubric.firstChild);
-        }
-        if (pInstr) {
-          pInstr.style.fontSize = '14px';
-          pInstr.style.margin = '0 0 12px 0';
-          if (h4) h4.after(pInstr);
-          else q1Rubric.insertBefore(pInstr, q1Rubric.firstChild);
-        }
-      }
-    }
-
-    const q2 = questions[1];
-    formatPart2Rows(q2);
-
-    const prefixMatch = form.querySelector('input[name^="q"]')?.name.match(/^(q\d+):/);
-    const PREFIX = prefixMatch ? prefixMatch[1] + ':' : 'q42:';
-
-    const anchors = new Map();
-
-    const bindAnchor = (n, el) => {
-      if (!el || n < 1 || n > 40) return;
-      if (!anchors.has(n)) anchors.set(n, el);
-    };
-
-    for (let n = 1; n <= 10; n++) {
-      const inp = form.querySelector(`input[name="${PREFIX}1_sub${n}_answer"]`)
-        || form.querySelector(`input[name$="_sub${n}_answer"]`);
-      if (inp) {
-        bindAnchor(n, inp.closest('.ielts-notes-row') || inp.parentElement || inp);
-      }
-    }
-
-    if (q2) {
-      const drops = $$('.drop, .dropzone', q2);
-      drops.forEach((d, idx) => {
-        if (idx < 5) bindAnchor(11 + idx, d.closest('.ielts-match-row') || d);
-      });
-    }
-
-    const q3 = questions[2];
-    if (q3) {
-      const mapZones = $$('.dropzone', q3);
-      mapZones.forEach((z, idx) => {
-        const numTxt = (z.querySelector('.accesshide')?.textContent || '').trim();
-        const parsed = parseInt(numTxt, 10);
-        const qNum = (parsed >= 16 && parsed <= 20) ? parsed : (16 + idx);
-        bindAnchor(qNum, z);
-      });
-    }
-
-    const q4 = questions[3];
-    if (q4) {
-      const drops = $$('.drop, .dropzone', q4);
-      drops.forEach((d, idx) => {
-        bindAnchor(21 + idx, d.closest('p, li, tr') || d);
-      });
-    }
-
-    const q5 = questions[4];
-    if (q5) {
-      const mapZones = $$('.dropzone', q5);
-      mapZones.forEach((z, idx) => {
-        const numTxt = (z.querySelector('.accesshide')?.textContent || '').trim();
-        const parsed = parseInt(numTxt, 10);
-        const qNum = (parsed >= 26 && parsed <= 30) ? parsed : (26 + idx);
-        bindAnchor(qNum, z);
-      });
-    }
-
-    if (q4 && questions[4] && questions[5]) {
-      const mcQues = questions.filter(q => q.classList.contains('multichoice'));
-      mcQues.forEach((q, idx) => {
-        const qNum = 31 + idx;
-        const prompt = q.querySelector('.qtext p') || q.querySelector('.qtext') || q;
-        bindAnchor(qNum, prompt.closest('div') || prompt);
-      });
-
-      const q8 = form.querySelector('.que.multianswer .subquestion input[name*="8_sub"]')?.closest('.que')
-        || questions.find(q => q.className.includes('multianswer'));
-      if (q8) {
-        const inps = $$('input[type="text"]', q8);
-        inps.forEach((inp, idx) => {
-          bindAnchor(33 + idx, inp.closest('td, li, p') || inp);
-        });
-      }
-
-      const q9 = form.querySelector('.que.multianswer .subquestion input[name*="9_sub"]')?.closest('.que')
-        || questions[questions.length - 1];
-      if (q9) {
-        const inps = $$('input[type="text"]', q9);
-        inps.forEach((inp, idx) => {
-          bindAnchor(38 + idx, inp.closest('li, p, pre') || inp);
-        });
-      }
-    }
-
-    for (let n = 1; n <= 40; n++) {
-      if (!anchors.has(n)) {
-        const part = n <= 10 ? 0 : (n <= 20 ? 1 : (n <= 30 ? 2 : (n <= 35 ? 3 : 4)));
-        if (questions[part]) anchors.set(n, questions[part]);
-      }
-    }
-
-    // Exact Part-to-Question Block Mapping
-    const partContainerMap = { 1: [], 2: [], 3: [], 4: [] };
-
-    questions.forEach((que, idx) => {
-      let part = detectPartOfQue(que, idx);
-      const numsInside = [];
-      anchors.forEach((el, num) => {
-        if (que.contains(el)) numsInside.push(num);
-      });
-      if (numsInside.length) {
-        const minNum = Math.min(...numsInside);
-        part = minNum <= 10 ? 1 : (minNum <= 20 ? 2 : (minNum <= 30 ? 3 : 4));
-      }
-      partContainerMap[part].push(que);
-    });
-
-    // By default: hide all parts until triggered by audio/dialog
-    Object.values(partContainerMap).flat().forEach(el => {
-      if (el) el.classList.add('ielts-hidden-until-trigger');
-    });
-
+    queBlocks.forEach(q => contentInner.appendChild(q));
     work.appendChild(contentInner);
 
     const bottombar = document.createElement('div');
@@ -1091,17 +816,7 @@ console.log(`ielts_academic_listening_mock`);
     form.insertBefore(shell, form.firstChild);
     forceFullWidth();
 
-    const submitWrap = $('.submitbtns', form);
-    if (submitWrap) {
-      submitWrap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;';
-    }
-    const realSubmit = $('#mod_quiz-next-nav');
-    const checkBtn = $('#ielts-bb-check', bottombar);
-    checkBtn.addEventListener('click', () => {
-      if (realSubmit) realSubmit.click();
-      else form.submit();
-    });
-
+    // ── Bottom bar + navigation ──
     const bbPartLabel = $('.ielts-bb-part', bottombar);
     const numsWrap = $('.ielts-bb-nav-nums', bottombar);
     const statEls = $$('.ielts-bb-stat', bottombar);
@@ -1118,8 +833,13 @@ console.log(`ielts_academic_listening_mock`);
       4: { start: 31, end: 40 }
     };
 
-    const clearHighlights = () => {
-      $$('.ielts-q-highlight', form).forEach(el => el.classList.remove('ielts-q-highlight'));
+    const revealOnlyPart = (partNum) => {
+      Object.entries(partContainerMap).forEach(([pn, blocks]) => {
+        blocks.forEach(el => {
+          if (parseInt(pn, 10) === partNum) showBlock(el);
+          else hideBlock(el);
+        });
+      });
     };
 
     const updateBottomBar = () => {
@@ -1147,114 +867,27 @@ console.log(`ielts_academic_listening_mock`);
       nextBtn.disabled = currentNum >= 40;
     };
 
-    const revealOnlyPart = (partNum) => {
-      Object.entries(partContainerMap).forEach(([pn, blocks]) => {
-        blocks.forEach(el => {
-          if (parseInt(pn, 10) === partNum) {
-            el.classList.remove('ielts-hidden-until-trigger');
-          } else {
-            el.classList.add('ielts-hidden-until-trigger');
-          }
-        });
-      });
-    };
-
     const scrollToQuestionNum = (n) => {
       n = Math.max(1, Math.min(40, n));
-      const partNum = n <= 10 ? 1 : (n <= 20 ? 2 : (n <= 30 ? 3 : 4));
-      currentPart = partNum;
+      currentPart = partForNumber(n);
       currentNum = n;
-
-      revealOnlyPart(partNum);
+      revealOnlyPart(currentPart);
       updateBottomBar();
-      clearHighlights();
-
-      const target = anchors.get(n);
-      if (!target) return;
-
-      const highlightEl = target.matches('.drop, .dropzone, input, .ielts-notes-row, .ielts-match-row')
-        ? target
-        : (target.closest('.drop, .dropzone, .ielts-notes-row, .ielts-match-row, p, li, tr, .qtext') || target);
-      highlightEl.classList.add('ielts-q-highlight');
-
-      const workRect = work.getBoundingClientRect();
-      const targetRect = highlightEl.getBoundingClientRect();
-      const scrollDelta = (targetRect.top - workRect.top) - (workRect.height / 2) + (targetRect.height / 2);
-      work.scrollTo({
-        top: Math.max(0, work.scrollTop + scrollDelta),
-        behavior: 'smooth'
-      });
-
-      const inputToFocus = target.matches('input[type="text"]')
-        ? target
-        : highlightEl.querySelector('input[type="text"]');
-      if (inputToFocus) {
-        setTimeout(() => inputToFocus.focus({ preventScroll: true }), 280);
-      }
-
-      setTimeout(() => {
-        highlightEl.classList.remove('ielts-q-highlight');
-      }, 1800);
     };
-
-    const setActiveNum = (n) => scrollToQuestionNum(n);
 
     statEls.forEach(el => {
       const jumpPart = parseInt(el.dataset.partJump, 10);
-      const handler = () => {
-        const range = PART_RANGES[jumpPart];
-        scrollToQuestionNum(range.start);
-      };
-      el.addEventListener('click', handler);
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handler();
-        }
-      });
+      el.addEventListener('click', () => scrollToQuestionNum(PART_RANGES[jumpPart].start));
     });
 
-    prevBtn.addEventListener('click', () => {
-      if (currentNum > 1) setActiveNum(currentNum - 1);
-    });
-    nextBtn.addEventListener('click', () => {
-      if (currentNum < 40) setActiveNum(currentNum + 1);
-    });
+    prevBtn.addEventListener('click', () => { if (currentNum > 1) scrollToQuestionNum(currentNum - 1); });
+    nextBtn.addEventListener('click', () => { if (currentNum < 40) scrollToQuestionNum(currentNum + 1); });
 
-    let scrollTimer = null;
-    work.addEventListener('scroll', () => {
-      if (scrollTimer) clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        const workRect = work.getBoundingClientRect();
-        let closestNum = currentNum;
-        let minDist = Infinity;
-
-        anchors.forEach((el, num) => {
-          if (el.offsetParent === null) return;
-          const r = el.getBoundingClientRect();
-          if (r.bottom < workRect.top || r.top > workRect.bottom) return;
-          const dist = Math.abs(r.top - workRect.top - 60);
-          if (dist < minDist) {
-            minDist = dist;
-            closestNum = num;
-          }
-        });
-
-        const partForNum = closestNum <= 10 ? 1 : (closestNum <= 20 ? 2 : (closestNum <= 30 ? 3 : 4));
-        if (partForNum !== currentPart || closestNum !== currentNum) {
-          currentPart = partForNum;
-          currentNum = closestNum;
-          updateBottomBar();
-        }
-      }, 120);
-    }, { passive: true });
-
-    // ── Audio & Dialog Trigger Integration + IELTS Start Overlay ──
+    // ── Audio & Triggers ──
     const statusText = $('#ielts-audio-status-text', topbar);
     const audio = new Audio(AUDIO_URL);
     audio.preload = 'auto';
 
-    // Build the IELTS Start Overlay (matches attached ref)
     const overlay = document.createElement('div');
     overlay.className = 'ielts-audio-overlay';
     overlay.id = 'ielts-audio-overlay';
@@ -1272,6 +905,8 @@ console.log(`ielts_academic_listening_mock`);
     document.body.appendChild(overlay);
 
     let dialogs = [];
+    let dialogsResolved = false;
+    let lastFiredPart = 0;
 
     const applyDialogTrigger = (triggerStr) => {
       if (!triggerStr) return;
@@ -1279,61 +914,82 @@ console.log(`ielts_academic_listening_mock`);
       if (!m) return;
       const partNum = parseInt(m[1], 10);
       if (!PART_RANGES[partNum]) return;
-
+      console.log('[IELTS] Trigger fired:', triggerStr, 'at t=', audio.currentTime);
       revealOnlyPart(partNum);
       currentPart = partNum;
       currentNum = PART_RANGES[partNum].start;
       updateBottomBar();
-      scrollToQuestionNum(currentNum);
     };
 
-    fetch(DIALOG_URL)
+    const loadDialogs = fetch(DIALOG_URL)
       .then(r => r.json())
       .then(data => {
         if (data && Array.isArray(data.list)) {
-          dialogs = data.list.map(d => ({
-            ...d,
-            _from: parseTimestamp(d.from),
-            _to: parseTimestamp(d.to)
-          }));
+          dialogs = data.list.map(d => {
+            const from = parseTimestamp(d.from);
+            const to = parseTimestamp(d.to);
+            const pauseAfter = parseFloat(d.pause_after) || 0;
+            return { ...d, _from: from, _to: to, _triggerAt: to + pauseAfter };
+          });
         }
+        dialogsResolved = true;
+        console.log('[IELTS] Dialogs loaded:', dialogs.length,
+          'triggers:', dialogs.filter(d => d.custom && d.custom.trigger)
+            .map(d => ({ trigger: d.custom.trigger, at: d._triggerAt }))
+        );
+        return dialogs;
       })
-      .catch(err => console.warn('[IELTS] Failed to load dialog JSON:', err));
+      .catch(err => {
+        console.warn('[IELTS] Failed to load dialog JSON:', err);
+        dialogsResolved = true;
+        return [];
+      });
+
+    const evaluateTriggers = (t) => {
+      if (!dialogs.length) return;
+      let chosen = null;
+      for (const d of dialogs) {
+        if (d.custom && d.custom.trigger && t >= d._triggerAt) chosen = d;
+      }
+      if (!chosen) return;
+      const trig = chosen.custom.trigger;
+      const m = String(trig).match(/part_?(\d+)/i);
+      if (!m) return;
+      const partNum = parseInt(m[1], 10);
+      if (!PART_RANGES[partNum]) return;
+      if (partNum <= lastFiredPart) return;
+      lastFiredPart = partNum;
+      applyDialogTrigger(trig);
+    };
+
+    audio.addEventListener('timeupdate', () => evaluateTriggers(audio.currentTime));
+    loadDialogs.then(() => evaluateTriggers(audio.currentTime));
 
     const playBtn = $('#ielts-overlay-play', overlay);
-    playBtn.addEventListener('click', () => {
+    const startPlayback = () => {
       overlay.classList.add('is-hidden');
       statusText.textContent = 'Audio is Playing';
       audio.play().catch(err => {
         console.warn('[IELTS] Audio play failed:', err);
         overlay.classList.remove('is-hidden');
       });
+    };
+
+    playBtn.addEventListener('click', () => {
+      if (!dialogsResolved) {
+        playBtn.disabled = true;
+        loadDialogs.then(() => { playBtn.disabled = false; startPlayback(); });
+        return;
+      }
+      startPlayback();
     });
 
     audio.addEventListener('play', () => {
       statusText.textContent = 'Audio is Playing';
       overlay.classList.add('is-hidden');
     });
-
     audio.addEventListener('ended', () => {
       statusText.textContent = 'Audio finished';
-    });
-
-    audio.addEventListener('timeupdate', () => {
-      if (!dialogs.length) return;
-      const t = audio.currentTime;
-      for (const d of dialogs) {
-        if (t >= d._from && t <= d._to) {
-          const trig = d.custom && d.custom.trigger;
-          if (trig && trig !== audio.dataset.lastTrigger) {
-            audio.dataset.lastTrigger = trig;
-            applyDialogTrigger(trig);
-          }
-          break;
-        }
-      }
-      const inAny = dialogs.some(d => t >= d._from && t <= d._to);
-      if (!inAny) delete audio.dataset.lastTrigger;
     });
 
     updateBottomBar();
