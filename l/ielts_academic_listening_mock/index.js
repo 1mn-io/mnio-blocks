@@ -19,8 +19,8 @@ console.log(`ielts_academic_listening_mock`);
 
   try {
     let _d = JSON.parse(document.querySelector("[data-mnio]").getAttribute("data-mnio"));
-    AUDIO_URL = _d[`audio_url`];
-    DIALOG_URL = _d[`audio_text`];
+    AUDIO_URL = _d[`audio_url`].replace(`brokenfile.php#/`, `draftfile.php/`);
+    DIALOG_URL = _d[`audio_text`].replace(`brokenfile.php#/`, `draftfile.php/`);
   } catch (err) {
     console.error(err);
     return;
